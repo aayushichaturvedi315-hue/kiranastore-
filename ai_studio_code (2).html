@@ -1,0 +1,2496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>KiranaSaathi — Smart AI Khata &amp; Dukaan Assistant</title>
+  <meta name="description" content="Voice billing, smart expiry alerts, automated Udhaar reminders, and daily khata reports built for local Indian kirana stores." />
+  <meta name="theme-color" content="#FAF6EE" />
+  <!-- Inline SVG Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23D94E28'/%3E%3Cpath d='M18 22h28l-3 24H21L18 22z' fill='none' stroke='%23FAF6EE' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M25 22v-4a7 7 0 0 1 14 0v4' fill='none' stroke='%23FAF6EE' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='35' r='3.5' fill='%23FAF6EE'/%3E%3C/svg%3E" />
+
+  <!-- Editorial & Readable Fonts (Latin + Devanagari) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================================================
+       DESIGN SYSTEM — WARM KHADI LEDGER & SINGLE TERRACOTTA ACCENT
+       Strictly 4 core font sizes, consistent 12-col grid, eased motion
+       ========================================================================= */
+    :root {
+      /* Surfaces */
+      --bg-paper: #FAF6EE;
+      --bg-subtle: #F2ECE0;
+      --bg-card: #FFFFFF;
+      --border-warm: #E5DBC8;
+      --border-strong: #D4C6AE;
+
+      /* Ink */
+      --ink-primary: #1C1917;
+      --ink-secondary: #57534E;
+      --ink-muted: #78716C;
+
+      /* Single Brand Accent */
+      --accent: #D94E28;
+      --accent-hover: #BF3E1B;
+      --accent-soft: #FCECE7;
+
+      /* Semantic Status (Muted Earthy Tones) */
+      --ok: #1E7A4C;
+      --ok-soft: #E8F5EE;
+      --warn: #B4690E;
+      --warn-soft: #FEF4E4;
+      --danger: #B91C1C;
+      --danger-soft: #FEECEC;
+
+      /* 4 Distinct Font Sizes */
+      --fs-xl: clamp(1.65rem, 3.6vw, 2.25rem); /* Display / Totals */
+      --fs-lg: 1.125rem;                        /* Section / Card Headings */
+      --fs-md: 0.9375rem;                       /* Body / Controls */
+      --fs-sm: 0.75rem;                         /* Labels / Badges */
+
+      /* Motion UI */
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --dur-fast: 0.25s;
+      --dur-mid: 0.5s;
+      --dur-slow: 0.7s;
+
+      /* Radii & Shadows */
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-card: 0 2px 10px rgba(28, 25, 23, 0.04), 0 1px 2px rgba(28, 25, 23, 0.05);
+      --shadow-lift: 0 14px 34px rgba(28, 25, 23, 0.10), 0 4px 10px rgba(28, 25, 23, 0.04);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      max-width: 100%;
+      overflow-x: hidden;
+      background-color: var(--bg-paper);
+      color: var(--ink-primary);
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+      font-size: var(--fs-md);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Subtle Ledger Rule Background on Top */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image: radial-gradient(rgba(120, 113, 108, 0.11) 1px, transparent 1px);
+      background-size: 22px 22px;
+      z-index: 0;
+    }
+
+    h1, h2, h3, .display-num {
+      font-family: 'Bricolage Grotesque', 'Noto Sans Devanagari', sans-serif;
+      margin: 0;
+      letter-spacing: -0.03em; /* Tighter display headings (-3%) */
+      line-height: 1.15;
+    }
+
+    p { margin: 0; }
+    button, input, select, textarea { font-family: inherit; }
+
+    /* =========================================================================
+       LAYOUT SHELL (Mobile-First + Responsive Desktop Grid)
+       ========================================================================= */
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px 16px 108px; /* Bottom clearance for mobile nav */
+    }
+
+    @media (min-width: 860px) {
+      .app-shell {
+        padding: 28px 28px 56px;
+      }
+    }
+
+    /* Top Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 20px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--border-warm);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: inherit;
+      cursor: pointer;
+    }
+
+    .brand-mark {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: var(--accent);
+      color: #FFF;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 6px 16px rgba(217, 78, 40, 0.24);
+      transition: transform var(--dur-fast) var(--ease-out);
+    }
+
+    .brand:hover .brand-mark { transform: rotate(-4deg) scale(1.04); }
+
+    .brand-title {
+      font-size: var(--fs-lg);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+    }
+
+    .brand-sub {
+      font-size: var(--fs-sm);
+      color: var(--ink-secondary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ok);
+      display: inline-block;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    /* Desktop Navigation Tabs */
+    .desktop-nav {
+      display: none;
+      gap: 8px;
+      background: var(--bg-subtle);
+      padding: 6px;
+      border-radius: 16px;
+      border: 1px solid var(--border-warm);
+      margin-bottom: 28px;
+    }
+
+    @media (min-width: 860px) {
+      .desktop-nav { display: inline-flex; }
+    }
+
+    .nav-pill {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-weight: 600;
+      font-size: var(--fs-md);
+      padding: 10px 18px;
+      border-radius: 11px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all var(--dur-mid) var(--ease-out);
+      position: relative;
+    }
+
+    .nav-pill:hover { color: var(--ink-primary); }
+
+    .nav-pill.active {
+      background: var(--bg-card);
+      color: var(--accent);
+      box-shadow: var(--shadow-card);
+    }
+
+    .nav-badge {
+      background: var(--accent);
+      color: #FFF;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 99px;
+      line-height: 1.4;
+    }
+
+    /* Mobile Fixed Bottom Navigation */
+    .mobile-nav {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-warm);
+      border-radius: 20px;
+      box-shadow: var(--shadow-lift);
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      padding: 6px;
+    }
+
+    @media (min-width: 860px) {
+      .mobile-nav { display: none; }
+    }
+
+    .mobile-nav-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      padding: 8px 4px;
+      border-radius: 14px;
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      position: relative;
+      transition: color var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out);
+    }
+
+    .mobile-nav-btn.active {
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .mobile-nav-btn .m-badge {
+      position: absolute;
+      top: 4px;
+      right: 22%;
+      background: var(--accent);
+      color: #FFF;
+      font-size: 10px;
+      font-weight: 700;
+      min-width: 16px;
+      height: 16px;
+      border-radius: 99px;
+      display: grid;
+      place-items: center;
+      padding: 0 4px;
+    }
+
+    /* =========================================================================
+       SUMMARY STRIP (4 Metric Cards on Unified Grid)
+       ========================================================================= */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    @media (min-width: 860px) {
+      .metrics-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+      }
+    }
+
+    .metric-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-card);
+      transition: transform var(--dur-mid) var(--ease-out), box-shadow var(--dur-mid) var(--ease-out);
+      cursor: pointer;
+    }
+
+    .metric-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lift);
+    }
+
+    .metric-label {
+      font-size: var(--fs-sm);
+      font-weight: 600;
+      color: var(--ink-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .metric-val {
+      font-size: var(--fs-xl);
+      font-weight: 800;
+      color: var(--ink-primary);
+    }
+
+    .metric-sub {
+      font-size: var(--fs-sm);
+      color: var(--ink-muted);
+      margin-top: 4px;
+    }
+
+    /* =========================================================================
+       MAIN GRID & CARDS
+       ========================================================================= */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (min-width: 860px) {
+      .workspace-grid.two-col {
+        grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.95fr);
+      }
+      .workspace-grid.equal-col {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-card);
+    }
+
+    @media (min-width: 860px) {
+      .card { padding: 24px; }
+    }
+
+    .card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .card-title {
+      font-size: var(--fs-lg);
+      font-weight: 700;
+    }
+
+    .card-desc {
+      font-size: var(--fs-sm);
+      color: var(--ink-secondary);
+      margin-top: 3px;
+    }
+
+    /* =========================================================================
+       BUTTONS & INTERACTIVE STATES
+       ========================================================================= */
+    .btn {
+      appearance: none;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      padding: 11px 16px;
+      font-size: var(--fs-md);
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      transition: transform var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+      white-space: nowrap;
+    }
+
+    .btn:active { transform: scale(0.97); }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #FFF;
+      box-shadow: 0 6px 16px rgba(217, 78, 40, 0.22);
+    }
+
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    .btn-soft {
+      background: var(--bg-subtle);
+      color: var(--ink-primary);
+      border-color: var(--border-warm);
+    }
+
+    .btn-soft:hover { background: #EAE1D0; }
+
+    .btn-outline {
+      background: var(--bg-card);
+      color: var(--ink-primary);
+      border-color: var(--border-strong);
+    }
+
+    .btn-outline:hover { border-color: var(--ink-primary); }
+
+    .btn-ok {
+      background: var(--ok);
+      color: #FFF;
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: var(--fs-sm);
+      border-radius: 9px;
+    }
+
+    .btn-block { width: 100%; }
+
+    /* Status Badges */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-size: var(--fs-sm);
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    .pill-ok { background: var(--ok-soft); color: var(--ok); }
+    .pill-warn { background: var(--warn-soft); color: var(--warn); }
+    .pill-danger { background: var(--danger-soft); color: var(--danger); }
+    .pill-accent { background: var(--accent-soft); color: var(--accent); }
+    .pill-neutral { background: var(--bg-subtle); color: var(--ink-secondary); }
+
+    /* =========================================================================
+       VOICE BILLING HERO MODULE
+       ========================================================================= */
+    .voice-box {
+      background: linear-gradient(135deg, #FFFDF9 0%, #F7EFE2 100%);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin-bottom: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .voice-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .mic-btn {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      border: none;
+      background: var(--accent);
+      color: #FFF;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      position: relative;
+      box-shadow: 0 10px 24px rgba(217, 78, 40, 0.28);
+      transition: transform var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out);
+    }
+
+    .mic-btn:hover { transform: scale(1.05); }
+    .mic-btn:active { transform: scale(0.95); }
+
+    .mic-btn.listening::after {
+      content: "";
+      position: absolute;
+      inset: -8px;
+      border-radius: 50%;
+      border: 2px solid var(--accent);
+      animation: pulse-ring 1.3s var(--ease-out) infinite;
+    }
+
+    @keyframes pulse-ring {
+      0% { transform: scale(0.92); opacity: 0.9; }
+      100% { transform: scale(1.38); opacity: 0; }
+    }
+
+    .voice-transcript {
+      margin-top: 14px;
+      background: var(--bg-card);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      font-size: var(--fs-md);
+      color: var(--ink-primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 44px;
+    }
+
+    .voice-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .voice-chip {
+      appearance: none;
+      background: var(--bg-card);
+      border: 1px solid var(--border-warm);
+      border-radius: 99px;
+      padding: 6px 12px;
+      font-size: var(--fs-sm);
+      font-weight: 600;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      transition: all var(--dur-fast) var(--ease-out);
+    }
+
+    .voice-chip:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    /* Quick Tap Product Grid (Big-Button Friendly) */
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (min-width: 540px) {
+      .quick-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    .item-tile {
+      appearance: none;
+      text-align: left;
+      background: var(--bg-paper);
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      transition: transform var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out);
+    }
+
+    .item-tile:hover {
+      border-color: var(--accent);
+      background: #FFF;
+      transform: translateY(-2px);
+    }
+
+    .item-tile:active { transform: scale(0.97); }
+    .item-tile.out-of-stock { opacity: 0.45; cursor: not-allowed; }
+
+    .item-tile-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 6px;
+    }
+
+    .item-emoji {
+      font-size: 22px;
+      line-height: 1;
+    }
+
+    .item-name {
+      font-weight: 700;
+      font-size: var(--fs-md);
+      color: var(--ink-primary);
+      line-height: 1.25;
+    }
+
+    .item-price-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .item-price {
+      font-weight: 800;
+      font-size: var(--fs-md);
+      color: var(--ink-primary);
+    }
+
+    .item-stock-txt {
+      font-size: var(--fs-sm);
+      color: var(--ink-muted);
+    }
+
+    /* =========================================================================
+       CURRENT BILL / CART LEDGER
+       ========================================================================= */
+    .cart-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+
+    .cart-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--bg-paper);
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius-sm);
+      animation: slide-in var(--dur-mid) var(--ease-out) both;
+    }
+
+    .qty-ctrl {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-warm);
+      border-radius: 9px;
+      padding: 3px;
+    }
+
+    .qty-btn {
+      width: 28px;
+      height: 28px;
+      border: none;
+      border-radius: 7px;
+      background: var(--bg-subtle);
+      color: var(--ink-primary);
+      font-weight: 700;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .qty-btn:hover { background: var(--accent-soft); color: var(--accent); }
+
+    .bill-total-box {
+      border-top: 2px dashed var(--border-strong);
+      padding-top: 14px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+    }
+
+    .checkout-actions {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    /* =========================================================================
+       LIST ROWS (STOCK & UDHAAR)
+       ========================================================================= */
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .search-input, .form-input {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid var(--border-warm);
+      border-radius: var(--radius-sm);
+      background: var(--bg-paper);
+      color: var(--ink-primary);
+      font-size: var(--fs-md);
+      outline: none;
+      transition: border-color var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out);
+    }
+
+    .search-input:focus, .form-input:focus {
+      border-color: var(--accent);
+      background: var(--bg-card);
+    }
+
+    .data-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .data-row {
+      background: var(--bg-paper);
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: border-color var(--dur-fast) var(--ease-out), transform var(--dur-mid) var(--ease-out);
+      animation: slide-in var(--dur-mid) var(--ease-out) both;
+    }
+
+    @media (min-width: 640px) {
+      .data-row {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .data-row:hover { border-color: var(--border-strong); }
+
+    .row-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Progress Bar */
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: var(--bg-subtle);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width var(--dur-slow) var(--ease-out);
+    }
+
+    /* =========================================================================
+       MODALS / BOTTOM SHEETS & TOASTS
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(28, 25, 23, 0.48);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+    }
+
+    @media (min-width: 600px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 20px;
+      }
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 480px;
+      background: var(--bg-card);
+      border-radius: 24px 24px 0 0;
+      padding: 24px;
+      box-shadow: var(--shadow-lift);
+      max-height: 90vh;
+      overflow-y: auto;
+      animation: modal-up var(--dur-mid) var(--ease-out) both;
+    }
+
+    @media (min-width: 600px) {
+      .modal-sheet { border-radius: 22px; }
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .close-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border-warm);
+      background: var(--bg-paper);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+    }
+
+    .form-group { margin-bottom: 14px; }
+    .form-label {
+      display: block;
+      font-size: var(--fs-sm);
+      font-weight: 600;
+      color: var(--ink-secondary);
+      margin-bottom: 6px;
+    }
+
+    .form-error {
+      font-size: var(--fs-sm);
+      color: var(--danger);
+      margin-top: 4px;
+      display: none;
+    }
+
+    /* Toast */
+    .toast-stack {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: min(92vw, 400px);
+      pointer-events: none;
+    }
+
+    .toast {
+      background: var(--ink-primary);
+      color: #FFF;
+      padding: 12px 16px;
+      border-radius: 14px;
+      font-size: var(--fs-md);
+      font-weight: 500;
+      box-shadow: var(--shadow-lift);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      animation: toast-in var(--dur-mid) var(--ease-out) both;
+      pointer-events: auto;
+    }
+
+    .toast.success { border-left: 4px solid #34D399; }
+    .toast.error { border-left: 4px solid #F87171; }
+    .toast.info { border-left: 4px solid var(--accent); }
+
+    /* Bill Scanner Laser */
+    .scanner-preview {
+      position: relative;
+      background: var(--bg-paper);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 16px;
+      font-family: monospace;
+      font-size: var(--fs-sm);
+      overflow: hidden;
+      margin: 12px 0;
+    }
+
+    .scan-beam {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+      animation: scan-move 1.1s ease-in-out infinite alternate;
+    }
+
+    @keyframes scan-move {
+      from { top: 6%; }
+      to { top: 92%; }
+    }
+
+    /* Footer */
+    .app-footer {
+      margin-top: 40px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border-warm);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: var(--fs-sm);
+      color: var(--ink-muted);
+    }
+
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .footer-link {
+      color: var(--ink-secondary);
+      text-decoration: none;
+      font-weight: 600;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 0;
+      font-size: var(--fs-sm);
+    }
+
+    .footer-link:hover { color: var(--accent); }
+
+    /* Animations */
+    @keyframes slide-in {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes modal-up {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes toast-in {
+      from { opacity: 0; transform: translateY(-12px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .view-section {
+      display: none;
+      animation: slide-in var(--dur-mid) var(--ease-out) both;
+    }
+
+    .view-section.active { display: block; }
+
+    /* Custom 404 Fallback */
+    .not-found-box {
+      text-align: center;
+      padding: 48px 24px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius-lg);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    @media print {
+      .topbar-actions, .desktop-nav, .mobile-nav, .voice-box, .app-footer { display: none !important; }
+      body { background: #FFF; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Toast Container -->
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <a class="brand" href="#sell" onclick="switchTab('sell'); return false;" aria-label="KiranaSaathi Home">
+        <div class="brand-mark">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
+            <line x1="3" y1="6" x2="21" y2="6"/>
+            <path d="M16 10a4 4 0 0 1-8 0"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">Gupta Kirana &amp; General</div>
+          <div class="brand-sub">
+            <span class="live-dot"></span>
+            <span data-i18n="subtitle">Smart Khata • Offline Ready</span>
+          </div>
+        </div>
+      </a>
+
+      <div class="topbar-actions">
+        <button class="btn btn-soft btn-sm" id="langToggleBtn" onclick="toggleLanguage()" title="Switch English / Hindi">
+          अ / A
+        </button>
+        <button class="btn btn-outline btn-sm" onclick="openDayEndReport()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <span data-i18n="dayReport">Day Report</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Desktop Navigation -->
+    <nav class="desktop-nav" aria-label="Main Navigation">
+      <button class="nav-pill active" data-tab="sell" onclick="switchTab('sell')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+        <span data-i18n="navSell">Sell &amp; Voice Bill</span>
+      </button>
+      <button class="nav-pill" data-tab="stock" onclick="switchTab('stock')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+        <span data-i18n="navStock">Stock &amp; Expiry</span>
+        <span class="nav-badge" id="desktopStockBadge">0</span>
+      </button>
+      <button class="nav-pill" data-tab="udhaar" onclick="switchTab('udhaar')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span data-i18n="navUdhaar">Udhaar Khata</span>
+        <span class="nav-badge" id="desktopUdhaarBadge">0</span>
+      </button>
+      <button class="nav-pill" data-tab="insights" onclick="switchTab('insights')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <span data-i18n="navAi">AI Sahayak</span>
+      </button>
+    </nav>
+
+    <!-- 4-Card Live Shop Metrics -->
+    <section class="metrics-grid" aria-label="Today's Shop Summary">
+      <div class="metric-card" onclick="openDayEndReport()">
+        <div class="metric-label">
+          <span data-i18n="mSales">Today's Sales</span>
+          <span class="pill pill-ok">+14%</span>
+        </div>
+        <div class="metric-val display-num" id="metricSales">₹0</div>
+        <div class="metric-sub" id="metricSalesSplit">Cash ₹0 • UPI ₹0</div>
+      </div>
+
+      <div class="metric-card" onclick="switchTab('udhaar')">
+        <div class="metric-label">
+          <span data-i18n="mUdhaar">Pending Udhaar</span>
+          <span class="pill pill-warn" id="metricUdhaarCount">0 due</span>
+        </div>
+        <div class="metric-val display-num" id="metricUdhaar">₹0</div>
+        <div class="metric-sub" data-i18n="mUdhaarSub">Tap to send reminders</div>
+      </div>
+
+      <div class="metric-card" onclick="switchTab('stock'); setStockFilter('low');">
+        <div class="metric-label">
+          <span data-i18n="mLow">Low / Expiring</span>
+          <span class="pill pill-danger" id="metricAlertBadge">0</span>
+        </div>
+        <div class="metric-val display-num" id="metricAlerts">0</div>
+        <div class="metric-sub" data-i18n="mLowSub">Needs attention today</div>
+      </div>
+
+      <div class="metric-card" onclick="switchTab('insights')">
+        <div class="metric-label">
+          <span data-i18n="mProfit">Est. Profit</span>
+          <span class="pill pill-accent">AI</span>
+        </div>
+        <div class="metric-val display-num" id="metricProfit">₹0</div>
+        <div class="metric-sub" id="metricWaOrders">2 WhatsApp orders waiting</div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         VIEW 1: SELL & VOICE BILLING
+         ======================================================================= -->
+    <main>
+      <section class="view-section active" id="view-sell">
+        <!-- Voice Billing Hero -->
+        <div class="voice-box">
+          <div class="voice-row">
+            <button class="mic-btn" id="micBtn" onclick="toggleVoiceMic()" aria-label="Start Voice Billing">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                <line x1="12" y1="19" x2="12" y2="23"/>
+                <line x1="8" y1="23" x2="16" y2="23"/>
+              </svg>
+            </button>
+            <div style="flex: 1; min-width: 200px;">
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <h2 class="card-title" data-i18n="voiceTitle">Bolkar Bill Banayein (Voice Billing)</h2>
+                <span class="pill pill-accent">Hindi + English</span>
+              </div>
+              <p class="card-desc" id="voiceStatusText" data-i18n="voiceDesc">
+                Tap the mic and say: "2 Amul Milk, 1 Parle-G, 1 Tata Salt" — or tap a sample below.
+              </p>
+            </div>
+          </div>
+
+          <div class="voice-transcript" id="voiceTranscript">
+            <span style="color: var(--ink-muted);" data-i18n="voiceWait">Ready to listen...</span>
+            <span class="pill pill-neutral" id="voiceLangPill">en-IN / hi-IN</span>
+          </div>
+
+          <div class="voice-chips">
+            <button class="voice-chip" onclick="simulateVoice('2 Amul Milk, 1 Parle-G')">🎙️ "2 Amul Milk, 1 Parle-G"</button>
+            <button class="voice-chip" onclick="simulateVoice('Do Maggi, ek Tata Salt, ek Fortune Oil')">🎙️ "Do Maggi, ek Tata Salt, ek Oil"</button>
+            <button class="voice-chip" onclick="simulateVoice('1 Aashirvaad Atta, 1 Toor Dal Sharma ji ke udhaar mein')">🎙️ "1 Atta, 1 Dal — Sharma ji udhaar"</button>
+          </div>
+        </div>
+
+        <div class="workspace-grid two-col">
+          <!-- Left: Big-Button Item Counter -->
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title" data-i18n="quickItems">Quick Counter Items</h2>
+                <p class="card-desc" data-i18n="quickItemsSub">Tap once to add to customer's bill</p>
+              </div>
+              <div style="width: 150px;">
+                <input type="search" class="search-input" id="sellSearch" placeholder="Search item..." oninput="renderQuickItems()" style="padding: 8px 12px;" />
+              </div>
+            </div>
+            <div class="quick-grid" id="quickItemsGrid"></div>
+          </div>
+
+          <!-- Right: Live Bill Ledger -->
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title" data-i18n="currentBill">Current Bill</h2>
+                <p class="card-desc" id="billCustomerHint" data-i18n="walkIn">Walk-in Customer</p>
+              </div>
+              <button class="btn btn-soft btn-sm" onclick="clearCart()" data-i18n="clear">Clear</button>
+            </div>
+
+            <div class="cart-list" id="cartList"></div>
+
+            <div class="bill-total-box">
+              <span style="font-weight: 700; color: var(--ink-secondary);" data-i18n="totalAmount">Total Amount</span>
+              <span class="display-num" style="font-size: var(--fs-xl); font-weight: 800;" id="cartTotalDisplay">₹0</span>
+            </div>
+
+            <div class="checkout-actions">
+              <button class="btn btn-ok" onclick="checkout('cash')">
+                <span>💵</span> <span data-i18n="cash">Cash</span>
+              </button>
+              <button class="btn btn-primary" onclick="checkout('upi')">
+                <span>📱</span> <span>UPI QR</span>
+              </button>
+              <button class="btn btn-outline" onclick="checkout('udhaar')">
+                <span>📒</span> <span data-i18n="udhaarBtn">Udhaar</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =======================================================================
+           VIEW 2: SMART STOCK & EXPIRY
+           ======================================================================= -->
+      <section class="view-section" id="view-stock">
+        <div class="card">
+          <div class="card-head" style="flex-wrap: wrap;">
+            <div>
+              <h2 class="card-title" data-i18n="stockTitle">Smart Stock &amp; Expiry Watch</h2>
+              <p class="card-desc" data-i18n="stockSub">Auto-tracks daily sell speed, expiring shelves &amp; wholesaler reorders</p>
+            </div>
+            <div class="row-actions">
+              <button class="btn btn-soft btn-sm" onclick="openBillScannerModal()">
+                📸 <span data-i18n="scanBill">Scan Supplier Bill</span>
+              </button>
+              <button class="btn btn-primary btn-sm" onclick="openAddItemModal()">
+                + <span data-i18n="addItem">Add Item</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="filter-bar">
+            <button class="btn btn-sm btn-primary" data-sfilter="all" onclick="setStockFilter('all')">All Items</button>
+            <button class="btn btn-sm btn-soft" data-sfilter="low" onclick="setStockFilter('low')">Low Stock</button>
+            <button class="btn btn-sm btn-soft" data-sfilter="expiring" onclick="setStockFilter('expiring')">Expiring Soon</button>
+            <button class="btn btn-sm btn-outline" onclick="openSupplierOrderModal()" style="margin-left:auto;">
+              📲 <span data-i18n="reorderAll">WhatsApp Reorder Draft</span>
+            </button>
+          </div>
+
+          <div class="data-list" id="stockList"></div>
+        </div>
+      </section>
+
+      <!-- =======================================================================
+           VIEW 3: UDHAAR KHATA
+           ======================================================================= -->
+      <section class="view-section" id="view-udhaar">
+        <div class="card">
+          <div class="card-head" style="flex-wrap: wrap;">
+            <div>
+              <h2 class="card-title" data-i18n="udhaarTitle">Udhaar Khata (Credit Book)</h2>
+              <p class="card-desc" data-i18n="udhaarSub">Polite WhatsApp + UPI payment reminders so no payment is forgotten</p>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="openAddCustomerModal()">
+              + <span data-i18n="addCustomer">New Customer</span>
+            </button>
+          </div>
+
+          <div style="margin-bottom: 16px;">
+            <input type="search" class="search-input" id="udhaarSearch" placeholder="Search customer name or phone..." oninput="renderUdhaarList()" />
+          </div>
+
+          <div class="data-list" id="udhaarList"></div>
+        </div>
+      </section>
+
+      <!-- =======================================================================
+           VIEW 4: AI SAHAYAK & WHATSAPP ORDERS
+           ======================================================================= -->
+      <section class="view-section" id="view-insights">
+        <div class="workspace-grid equal-col">
+          <!-- WhatsApp Auto-Order Intake -->
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title" data-i18n="waIntakeTitle">WhatsApp Order Intake</h2>
+                <p class="card-desc" data-i18n="waIntakeSub">Customer messages converted into ready bills in 1 tap</p>
+              </div>
+              <span class="pill pill-ok">Live</span>
+            </div>
+            <div class="data-list" id="waOrdersList"></div>
+          </div>
+
+          <!-- AI Demand & Festival Forecast -->
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title" data-i18n="aiForecastTitle">AI Smart Reorder &amp; Festival Forecast</h2>
+                <p class="card-desc" data-i18n="aiForecastSub">Based on your last 30 days &amp; upcoming local weekend/festival rush</p>
+              </div>
+              <span class="pill pill-accent">Smart</span>
+            </div>
+            <div class="data-list" id="aiInsightsList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Custom 404 Fallback View -->
+      <section class="view-section" id="view-404">
+        <div class="not-found-box">
+          <div style="font-size: 44px; margin-bottom: 10px;">📒</div>
+          <h2 style="font-size: var(--fs-xl); margin-bottom: 8px;">Page Not Found (404)</h2>
+          <p style="color: var(--ink-secondary); margin-bottom: 20px;">Yeh khata panna nahi mila. Counter par wapas jayein.</p>
+          <button class="btn btn-primary" onclick="switchTab('sell')">Back to Counter</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <div>© 2026 KiranaSaathi • Built for Smart Kirana Stores</div>
+      <div class="footer-links">
+        <a class="footer-link" href="tel:+919876543210">📞 Support: +91 98765 43210</a>
+        <button class="footer-link" onclick="openDayEndReport()">📊 Day-End Report</button>
+        <button class="footer-link" onclick="resetDemoData()">↺ Reset Demo</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-nav" aria-label="Mobile Navigation">
+    <button class="mobile-nav-btn active" data-tab="sell" onclick="switchTab('sell')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+      <span data-i18n="mNavSell">Sell</span>
+    </button>
+    <button class="mobile-nav-btn" data-tab="stock" onclick="switchTab('stock')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+      <span class="m-badge" id="mobileStockBadge">0</span>
+      <span data-i18n="mNavStock">Stock</span>
+    </button>
+    <button class="mobile-nav-btn" data-tab="udhaar" onclick="switchTab('udhaar')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+      <span class="m-badge" id="mobileUdhaarBadge">0</span>
+      <span data-i18n="mNavUdhaar">Udhaar</span>
+    </button>
+    <button class="mobile-nav-btn" data-tab="insights" onclick="switchTab('insights')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      <span data-i18n="mNavAi">AI Help</span>
+    </button>
+  </nav>
+
+  <!-- Universal Modal Backdrop -->
+  <div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target === this) closeModal()">
+    <div class="modal-sheet" id="modalContent" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. INITIAL DATA & PERSISTENCE
+       ========================================================================= */
+    const STORAGE_KEY = 'kirana_saathi_hackathon_v1';
+
+    const DEFAULT_STATE = {
+      lang: 'en',
+      selectedUdhaarCustomerId: null,
+      stockFilter: 'all',
+      inventory: [
+        { id: 'milk', name: 'Amul Taaza Milk 500ml', hi: 'अमूल दूध 500ml', emoji: '🥛', price: 27, cost: 24, stock: 6, minStock: 10, dailyRate: 8, expiryDays: 1, discountPct: 0, aliases: ['milk', 'doodh', 'amul', 'taaza'] },
+        { id: 'parle', name: 'Parle-G Gold Biscuit', hi: 'पारले-जी बिस्कुट', emoji: '🍪', price: 10, cost: 8.5, stock: 28, minStock: 12, dailyRate: 9, expiryDays: 45, discountPct: 0, aliases: ['parle', 'parleg', 'parle-g', 'biscuit'] },
+        { id: 'atta', name: 'Aashirvaad Atta 5kg', hi: 'आशीर्वाद आटा 5kg', emoji: '🌾', price: 245, cost: 218, stock: 5, minStock: 6, dailyRate: 2, expiryDays: 28, discountPct: 0, aliases: ['atta', 'flour', 'aashirvaad', 'aata'] },
+        { id: 'oil', name: 'Fortune Sunflower Oil 1L', hi: 'फॉर्च्यून तेल 1L', emoji: '🫗', price: 142, cost: 126, stock: 9, minStock: 5, dailyRate: 2, expiryDays: 90, discountPct: 0, aliases: ['oil', 'tel', 'fortune', 'sunflower'] },
+        { id: 'salt', name: 'Tata Salt 1kg', hi: 'टाटा नमक 1kg', emoji: '🧂', price: 28, cost: 23, stock: 18, minStock: 8, dailyRate: 3, expiryDays: 180, discountPct: 0, aliases: ['salt', 'namak', 'tata'] },
+        { id: 'maggi', name: 'Maggi Masala Pack', hi: 'मैगी मसाला', emoji: '🍜', price: 14, cost: 11.5, stock: 32, minStock: 15, dailyRate: 10, expiryDays: 60, discountPct: 0, aliases: ['maggi', 'noodles', 'maggie'] },
+        { id: 'dal', name: 'Toor Dal 1kg', hi: 'अरहर / तूर दाल 1kg', emoji: '🫘', price: 156, cost: 134, stock: 4, minStock: 6, dailyRate: 2, expiryDays: 75, discountPct: 0, aliases: ['dal', 'daal', 'toor'] },
+        { id: 'curd', name: 'Mother Dairy Dahi 400g', hi: 'मदर डेयरी दही 400g', emoji: '🥣', price: 40, cost: 34, stock: 7, minStock: 5, dailyRate: 4, expiryDays: 2, discountPct: 0, aliases: ['dahi', 'curd', 'yogurt'] },
+        { id: 'tea', name: 'Red Label Chai 250g', hi: 'रेड लेबल चाय 250g', emoji: '🍵', price: 135, cost: 116, stock: 11, minStock: 5, dailyRate: 2, expiryDays: 120, discountPct: 0, aliases: ['chai', 'tea', 'red label'] }
+      ],
+      customers: [
+        { id: 'c1', name: 'Sharma Ji (Flat 2A)', phone: '9876543211', due: 640, limit: 1000, lastPaid: '4 days ago', trust: 'High' },
+        { id: 'c2', name: 'Sunita Aunty', phone: '9811223344', due: 1180, limit: 1200, lastPaid: '12 days ago', trust: 'Watch' },
+        { id: 'c3', name: 'Rajesh Tailor', phone: '9822334455', due: 320, limit: 800, lastPaid: '2 days ago', trust: 'High' },
+        { id: 'c4', name: 'Verma Flat 4B', phone: '9899887766', due: 0, limit: 1500, lastPaid: 'Yesterday', trust: 'High' }
+      ],
+      sales: {
+        cash: 1840,
+        upi: 2490,
+        udhaar: 640,
+        profit: 745,
+        billCount: 24
+      },
+      whatsappOrders: [
+        { id: 'wo1', customer: 'Verma Flat 4B', phone: '9899887766', time: '4 min ago', text: 'Bhaiya 1 Toor Dal, 2 Amul Milk aur 1 Tata Salt bhej dena', items: [{ id: 'dal', qty: 1 }, { id: 'milk', qty: 2 }, { id: 'salt', qty: 1 }] },
+        { id: 'wo2', customer: 'Sharma Ji (Flat 2A)', phone: '9876543211', time: '16 min ago', text: '2 Maggi aur 2 Parle-G chahiye, bacha lene aa raha hai', items: [{ id: 'maggi', qty: 2 }, { id: 'parle', qty: 2 }] }
+      ],
+      cart: []
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    /* =========================================================================
+       2. BILINGUAL I18N DICTIONARY (EN <-> HI)
+       ========================================================================= */
+    const I18N = {
+      en: {
+        subtitle: 'Smart Khata • Offline Ready',
+        dayReport: 'Day Report',
+        navSell: 'Sell & Voice Bill',
+        navStock: 'Stock & Expiry',
+        navUdhaar: 'Udhaar Khata',
+        navAi: 'AI Sahayak',
+        mNavSell: 'Sell',
+        mNavStock: 'Stock',
+        mNavUdhaar: 'Udhaar',
+        mNavAi: 'AI Help',
+        mSales: "Today's Sales",
+        mUdhaar: 'Pending Udhaar',
+        mUdhaarSub: 'Tap to send reminders',
+        mLow: 'Low / Expiring',
+        mLowSub: 'Needs attention today',
+        mProfit: 'Est. Profit',
+        voiceTitle: 'Bolkar Bill Banayein (Voice Billing)',
+        voiceDesc: 'Tap the mic and say: "2 Amul Milk, 1 Parle-G, 1 Tata Salt" — or tap a sample below.',
+        voiceWait: 'Ready to listen...',
+        quickItems: 'Quick Counter Items',
+        quickItemsSub: 'Tap once to add to customer bill',
+        currentBill: 'Current Bill',
+        walkIn: 'Walk-in Customer',
+        clear: 'Clear',
+        totalAmount: 'Total Amount',
+        cash: 'Cash',
+        udhaarBtn: 'Udhaar',
+        stockTitle: 'Smart Stock & Expiry Watch',
+        stockSub: 'Auto-tracks daily sell speed, expiring shelves & wholesaler reorders',
+        scanBill: 'Scan Supplier Bill',
+        addItem: 'Add Item',
+        reorderAll: 'WhatsApp Reorder Draft',
+        udhaarTitle: 'Udhaar Khata (Credit Book)',
+        udhaarSub: 'Polite WhatsApp + UPI payment reminders so no payment is forgotten',
+        addCustomer: 'New Customer',
+        waIntakeTitle: 'WhatsApp Order Intake',
+        waIntakeSub: 'Customer messages converted into ready bills in 1 tap',
+        aiForecastTitle: 'AI Smart Reorder & Festival Forecast',
+        aiForecastSub: 'Based on your last 30 days & upcoming local weekend rush'
+      },
+      hi: {
+        subtitle: 'स्मार्ट खाता • बिना इंटरनेट भी चले',
+        dayReport: 'आज का हिसाब',
+        navSell: 'बिक्री व वॉइस बिल',
+        navStock: 'स्टॉक व एक्सपायरी',
+        navUdhaar: 'उधार खाता',
+        navAi: 'AI सहायक',
+        mNavSell: 'बिक्री',
+        mNavStock: 'स्टॉक',
+        mNavUdhaar: 'उधार',
+        mNavAi: 'AI मदद',
+        mSales: 'आज की बिक्री',
+        mUdhaar: 'बाकी उधार',
+        mUdhaarSub: 'रिमाइंडर भेजने के लिए दबाएं',
+        mLow: 'कम / एक्सपायर माल',
+        mLowSub: 'आज ध्यान देने योग्य',
+        mProfit: 'अनुमानित मुनाफा',
+        voiceTitle: 'बोलकर बिल बनाएं (Voice Billing)',
+        voiceDesc: 'माइक दबाकर बोलें: "2 दूध, 1 पारले-जी, 1 टाटा नमक" — या नीचे दिए बटन दबाएं।',
+        voiceWait: 'सुनने के लिए तैयार...',
+        quickItems: 'तेज़ काउंटर आइटम',
+        quickItemsSub: 'बिल में जोड़ने के लिए एक बार दबाएं',
+        currentBill: 'अभी का बिल',
+        walkIn: 'नकद ग्राहक',
+        clear: 'साफ़ करें',
+        totalAmount: 'कुल रकम',
+        cash: 'नकद',
+        udhaarBtn: 'उधार',
+        stockTitle: 'स्टॉक और एक्सपायरी जांच',
+        stockSub: 'माल बिकने की रफ़्तार और थोक ऑर्डर खुद बताता है',
+        scanBill: 'पर्चा स्कैन करें',
+        addItem: 'नया माल जोड़ें',
+        reorderAll: 'व्हाट्सएप ऑर्डर ड्राफ्ट',
+        udhaarTitle: 'उधार खाता बही',
+        udhaarSub: 'UPI लिंक के साथ विनम्र व्हाट्सएप रिमाइंडर भेजें',
+        addCustomer: 'नया ग्राहक',
+        waIntakeTitle: 'व्हाट्सएप से आए ऑर्डर',
+        waIntakeSub: 'ग्राहक के मैसेज को 1 क्लिक में बिल बनाएं',
+        aiForecastTitle: 'AI स्मार्ट सलाह व त्योहार अनुमान',
+        aiForecastSub: 'पिछले 30 दिनों की बिक्री और वीकेंड मांग के आधार पर'
+      }
+    };
+
+    function applyI18n() {
+      const dict = I18N[state.lang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+      document.getElementById('langToggleBtn').textContent = state.lang === 'en' ? 'हिन्दी' : 'English';
+    }
+
+    function toggleLanguage() {
+      state.lang = state.lang === 'en' ? 'hi' : 'en';
+      saveState();
+      renderAll();
+      showToast(state.lang === 'hi' ? 'भाषा हिन्दी में बदल गई' : 'Language switched to English', 'info');
+    }
+
+    /* =========================================================================
+       3. NAVIGATION & ROUTING (With 404 Handling)
+       ========================================================================= */
+    let currentTab = 'sell';
+
+    function switchTab(tab) {
+      const validTabs = ['sell', 'stock', 'udhaar', 'insights'];
+      const target = validTabs.includes(tab) ? tab : '404';
+      currentTab = target;
+
+      document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+      const activeSection = document.getElementById('view-' + target);
+      if (activeSection) activeSection.classList.add('active');
+
+      document.querySelectorAll('[data-tab]').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-tab') === target);
+      });
+
+      if (window.location.hash !== '#' + target && target !== '404') {
+        history.replaceState(null, '', '#' + target);
+      }
+    }
+
+    window.addEventListener('hashchange', () => {
+      const h = window.location.hash.replace('#', '');
+      if (h) switchTab(h);
+    });
+
+    /* =========================================================================
+       4. VOICE BILLING ENGINE (Web Speech API + Smart Hinglish Parser)
+       ========================================================================= */
+    let recognition = null;
+    let isListening = false;
+
+    const NUMBER_WORDS = {
+      'ek': 1, 'one': 1, 'a': 1, 'एक': 1,
+      'do': 2, 'two': 2, 'to': 2, 'too': 2, 'दो': 2,
+      'teen': 3, 'three': 3, 'तीन': 3,
+      'char': 4, 'chaar': 4, 'four': 4, 'चार': 4,
+      'paanch': 5, 'panch': 5, 'five': 5, 'पांच': 5,
+      'chhe': 6, 'six': 6, 'छह': 6
+    };
+
+    function toggleVoiceMic() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        showToast('Browser mic not supported here — tap any voice sample chip below!', 'info');
+        simulateVoice('2 Amul Milk, 1 Parle-G');
+        return;
+      }
+
+      if (isListening && recognition) {
+        recognition.stop();
+        return;
+      }
+
+      try {
+        recognition = new SpeechRec();
+        recognition.lang = state.lang === 'hi' ? 'hi-IN' : 'en-IN';
+        recognition.interimResults = true;
+        recognition.maxAlternatives = 1;
+
+        recognition.onstart = () => {
+          isListening = true;
+          document.getElementById('micBtn').classList.add('listening');
+          document.getElementById('voiceTranscript').innerHTML = '<span style="color:var(--accent);font-weight:600;">🎙️ Listening... bolte rahiye...</span>';
+        };
+
+        recognition.onresult = (event) => {
+          const transcript = Array.from(event.results).map(r => r[0].transcript).join(' ');
+          document.getElementById('voiceTranscript').innerHTML = `<span>"${escapeHtml(transcript)}"</span>`;
+          if (event.results[0].isFinal) {
+            parseVoiceOrder(transcript);
+          }
+        };
+
+        recognition.onerror = (err) => {
+          stopMicUI();
+          showToast('Mic blocked or noisy room — try tapping a sample voice phrase!', 'info');
+        };
+
+        recognition.onend = () => stopMicUI();
+        recognition.start();
+      } catch (e) {
+        stopMicUI();
+        showToast('Could not start mic — use sample chips below!', 'info');
+      }
+    }
+
+    function stopMicUI() {
+      isListening = false;
+      document.getElementById('micBtn').classList.remove('listening');
+    }
+
+    function simulateVoice(phrase) {
+      const micBtn = document.getElementById('micBtn');
+      const box = document.getElementById('voiceTranscript');
+      micBtn.classList.add('listening');
+      box.innerHTML = '<span style="color:var(--accent);font-weight:600;">🎙️ Parsing voice...</span>';
+
+      setTimeout(() => {
+        micBtn.classList.remove('listening');
+        box.innerHTML = `<span><strong>Heard:</strong> "${escapeHtml(phrase)}"</span> <span class="pill pill-ok">Matched ✓</span>`;
+        parseVoiceOrder(phrase);
+      }, 650);
+    }
+
+    function parseVoiceOrder(rawText) {
+      const clean = rawText.toLowerCase().replace(/[,।]/g, ' , ');
+      const tokens = clean.split(/\s+/);
+      let addedCount = 0;
+
+      // Check if customer mentioned Udhaar + Name
+      if (clean.includes('udhaar') || clean.includes('उधार') || clean.includes('khata')) {
+        const matchedCust = state.customers.find(c =>
+          clean.includes(c.name.toLowerCase().split(' ')[0])
+        );
+        if (matchedCust) {
+          state.selectedUdhaarCustomerId = matchedCust.id;
+          showToast(`Udhaar customer selected: ${matchedCust.name}`, 'info');
+        }
+      }
+
+      // Segment-based matching so quantities bind properly to each item
+      const segments = clean.split(/\s*(?:,|aur|and|और|\+)\s*/);
+      segments.forEach(seg => {
+        const words = seg.trim().split(/\s+/);
+        let qty = 1;
+        for (const w of words) {
+          if (/^\d+$/.test(w)) { qty = Math.min(20, parseInt(w, 10)); break; }
+          if (NUMBER_WORDS[w]) { qty = NUMBER_WORDS[w]; break; }
+        }
+
+        const matchedItem = state.inventory.find(item =>
+          item.aliases.some(alias => seg.includes(alias))
+        );
+        if (matchedItem) {
+          addToCart(matchedItem.id, qty, true);
+          addedCount++;
+        }
+      });
+
+      if (addedCount > 0) {
+        playDing();
+        showToast(`Added ${addedCount} item(s) to bill via Voice!`, 'success');
+        renderSellView();
+      } else {
+        showToast('Could not match item — try "2 Milk, 1 Parle-G"', 'error');
+      }
+    }
+
+    /* =========================================================================
+       5. CART & CHECKOUT (CASH / UPI QR / UDHAAR)
+       ========================================================================= */
+    function getEffectivePrice(item) {
+      if (item.discountPct > 0) {
+        return Math.round(item.price * (1 - item.discountPct / 100));
+      }
+      return item.price;
+    }
+
+    function addToCart(itemId, qty = 1, silent = false) {
+      const item = state.inventory.find(i => i.id === itemId);
+      if (!item) return;
+      if (item.stock <= 0) {
+        showToast(`${item.name} is out of stock!`, 'error');
+        return;
+      }
+
+      const existing = state.cart.find(c => c.id === itemId);
+      const currentQty = existing ? existing.qty : 0;
+      if (currentQty + qty > item.stock) {
+        showToast(`Only ${item.stock} left in stock for ${item.name}`, 'error');
+        return;
+      }
+
+      if (existing) {
+        existing.qty += qty;
+      } else {
+        state.cart.push({ id: itemId, qty });
+      }
+      saveState();
+      if (!silent) {
+        playDing();
+        renderSellView();
+      }
+    }
+
+    function updateCartQty(itemId, delta) {
+      const idx = state.cart.findIndex(c => c.id === itemId);
+      if (idx === -1) return;
+      const item = state.inventory.find(i => i.id === itemId);
+      const next = state.cart[idx].qty + delta;
+
+      if (next <= 0) {
+        state.cart.splice(idx, 1);
+      } else if (item && next > item.stock) {
+        showToast(`Only ${item.stock} in stock!`, 'error');
+        return;
+      } else {
+        state.cart[idx].qty = next;
+      }
+      saveState();
+      renderSellView();
+    }
+
+    function clearCart() {
+      state.cart = [];
+      state.selectedUdhaarCustomerId = null;
+      saveState();
+      renderSellView();
+    }
+
+    function getCartTotals() {
+      let total = 0;
+      let profit = 0;
+      state.cart.forEach(c => {
+        const item = state.inventory.find(i => i.id === c.id);
+        if (item) {
+          const sellPrice = getEffectivePrice(item);
+          total += sellPrice * c.qty;
+          profit += (sellPrice - item.cost) * c.qty;
+        }
+      });
+      return { total, profit: Math.round(profit) };
+    }
+
+    function checkout(method) {
+      if (state.cart.length === 0) {
+        showToast('Add items to the bill first!', 'error');
+        return;
+      }
+      const { total } = getCartTotals();
+
+      if (method === 'cash') {
+        finalizeSale('cash', null);
+        return;
+      }
+
+      if (method === 'upi') {
+        openModal(`
+          <div class="modal-head">
+            <h3 class="card-title">Scan &amp; Pay via UPI</h3>
+            <button class="close-btn" onclick="closeModal()">✕</button>
+          </div>
+          <div style="text-align:center; padding: 10px 0 18px;">
+            <div style="font-size: var(--fs-sm); color: var(--ink-secondary); margin-bottom: 10px;">Gupta Kirana &amp; General • guptakirana@upi</div>
+            <div style="display:inline-block; padding: 14px; background:#FFF; border:2px solid var(--border-strong); border-radius:18px; margin-bottom:12px;">
+              ${buildPseudoQrSvg(total)}
+            </div>
+            <div class="display-num" style="font-size: var(--fs-xl); font-weight: 800; color: var(--accent);">₹${total}</div>
+            <p style="font-size: var(--fs-sm); color: var(--ink-muted); margin-top:4px;">Ask customer to scan using GPay / PhonePe / Paytm</p>
+          </div>
+          <button class="btn btn-ok btn-block" onclick="finalizeSale('upi', null); closeModal();">
+            ✓ Payment Received (₹${total})
+          </button>
+        `);
+        return;
+      }
+
+      if (method === 'udhaar') {
+        const opts = state.customers.map(c => {
+          const over = (c.due + total) > c.limit ? ' ⚠️ Over Limit' : '';
+          const sel = state.selectedUdhaarCustomerId === c.id ? 'selected' : '';
+          return `<option value="${c.id}" ${sel}>${escapeHtml(c.name)} (Due: ₹${c.due} / Limit: ₹${c.limit})${over}</option>`;
+        }).join('');
+
+        openModal(`
+          <div class="modal-head">
+            <h3 class="card-title">Add ₹${total} to Udhaar Khata</h3>
+            <button class="close-btn" onclick="closeModal()">✕</button>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Select Customer</label>
+            <select class="form-input" id="udhaarCheckoutSelect">${opts}</select>
+          </div>
+          <div id="creditLimitWarn" style="display:none; padding:10px; background:var(--warn-soft); color:var(--warn); border-radius:10px; font-size:var(--fs-sm); margin-bottom:14px;">
+            ⚠️ This bill crosses the customer's credit limit. You can still approve it below.
+          </div>
+          <button class="btn btn-primary btn-block" onclick="confirmUdhaarSale()">
+            📒 Save ₹${total} to Khata
+          </button>
+        `);
+
+        const selEl = document.getElementById('udhaarCheckoutSelect');
+        const checkWarn = () => {
+          const cust = state.customers.find(c => c.id === selEl.value);
+          document.getElementById('creditLimitWarn').style.display =
+            (cust && (cust.due + total > cust.limit)) ? 'block' : 'none';
+        };
+        selEl.addEventListener('change', checkWarn);
+        checkWarn();
+      }
+    }
+
+    function confirmUdhaarSale() {
+      const custId = document.getElementById('udhaarCheckoutSelect').value;
+      finalizeSale('udhaar', custId);
+      closeModal();
+    }
+
+    function finalizeSale(method, custId) {
+      const { total, profit } = getCartTotals();
+
+      // Deduct inventory
+      state.cart.forEach(c => {
+        const item = state.inventory.find(i => i.id === c.id);
+        if (item) item.stock = Math.max(0, item.stock - c.qty);
+      });
+
+      // Record sale
+      state.sales[method] += total;
+      state.sales.profit += profit;
+      state.sales.billCount += 1;
+
+      if (method === 'udhaar' && custId) {
+        const cust = state.customers.find(c => c.id === custId);
+        if (cust) cust.due += total;
+      }
+
+      state.cart = [];
+      state.selectedUdhaarCustomerId = null;
+      saveState();
+      renderAll();
+      playDing();
+      showToast(`Bill saved! ₹${total} (${method.toUpperCase()})`, 'success');
+    }
+
+    /* =========================================================================
+       6. SMART STOCK, EXPIRY DISCOUNT & AI SUPPLIER BILL SCANNER
+       ========================================================================= */
+    function setStockFilter(filter) {
+      state.stockFilter = filter;
+      document.querySelectorAll('[data-sfilter]').forEach(btn => {
+        const active = btn.getAttribute('data-sfilter') === filter;
+        btn.classList.toggle('btn-primary', active);
+        btn.classList.toggle('btn-soft', !active);
+      });
+      renderStockList();
+    }
+
+    function applyExpiryDiscount(itemId) {
+      const item = state.inventory.find(i => i.id === itemId);
+      if (!item) return;
+      item.discountPct = item.discountPct === 15 ? 0 : 15;
+      saveState();
+      renderAll();
+      showToast(
+        item.discountPct ? `15% Clearance Price active for ${item.name}!` : `Discount removed for ${item.name}`,
+        'success'
+      );
+    }
+
+    function openRestockModal(itemId) {
+      const item = state.inventory.find(i => i.id === itemId);
+      if (!item) return;
+      openModal(`
+        <div class="modal-head">
+          <h3 class="card-title">Restock: ${escapeHtml(item.name)}</h3>
+          <button class="close-btn" onclick="closeModal()">✕</button>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Current Stock: ${item.stock} units</label>
+          <input type="number" id="restockQty" class="form-input" value="12" min="1" max="500" />
+          <div class="form-error" id="restockErr">Please enter a valid quantity (1 or more).</div>
+        </div>
+        <button class="btn btn-primary btn-block" onclick="submitRestock('${item.id}')">+ Add Stock</button>
+      `);
+    }
+
+    function submitRestock(itemId) {
+      const val = parseInt(document.getElementById('restockQty').value, 10);
+      if (!val || val < 1) {
+        document.getElementById('restockErr').style.display = 'block';
+        return;
+      }
+      const item = state.inventory.find(i => i.id === itemId);
+      if (item) {
+        item.stock += val;
+        item.expiryDays = Math.max(item.expiryDays, 30);
+        item.discountPct = 0;
+      }
+      saveState();
+      closeModal();
+      renderAll();
+      showToast(`Added +${val} units to ${item.name}`, 'success');
+    }
+
+    function openAddItemModal() {
+      openModal(`
+        <div class="modal-head">
+          <h3 class="card-title">Add New Shop Item</h3>
+          <button class="close-btn" onclick="closeModal()">✕</button>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Item Name</label>
+          <input type="text" id="newItemName" class="form-input" placeholder="e.g. Amul Butter 100g" />
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div class="form-group">
+            <label class="form-label">Selling Price (₹)</label>
+            <input type="number" id="newItemPrice" class="form-input" placeholder="58" min="1" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Opening Stock</label>
+            <input type="number" id="newItemStock" class="form-input" placeholder="15" min="1" />
+          </div>
+        </div>
+        <div class="form-error" id="newItemErr">Please enter item name, price and stock.</div>
+        <button class="btn btn-primary btn-block" onclick="submitNewItem()">Save to Inventory</button>
+      `);
+    }
+
+    function submitNewItem() {
+      const name = document.getElementById('newItemName').value.trim();
+      const price = parseInt(document.getElementById('newItemPrice').value, 10);
+      const stock = parseInt(document.getElementById('newItemStock').value, 10);
+      if (!name || !price || !stock) {
+        document.getElementById('newItemErr').style.display = 'block';
+        return;
+      }
+      state.inventory.unshift({
+        id: 'item_' + Date.now(),
+        name,
+        hi: name,
+        emoji: '📦',
+        price,
+        cost: Math.round(price * 0.85),
+        stock,
+        minStock: 5,
+        dailyRate: 2,
+        expiryDays: 45,
+        discountPct: 0,
+        aliases: [name.toLowerCase()]
+      });
+      saveState();
+      closeModal();
+      renderAll();
+      showToast(`Added "${name}" to shop stock!`, 'success');
+    }
+
+    function openBillScannerModal() {
+      openModal(`
+        <div class="modal-head">
+          <h3 class="card-title">📸 AI Supplier Bill Scanner</h3>
+          <button class="close-btn" onclick="closeModal()">✕</button>
+        </div>
+        <p class="card-desc" style="margin-bottom:12px;">Upload a photo of your wholesaler parchi or run our instant demo scan to auto-update stock.</p>
+        <input type="file" accept="image/*" class="form-input" style="margin-bottom:12px;" onchange="runBillScanAnimation()" />
+        <div id="scannerArea"></div>
+        <button class="btn btn-primary btn-block" id="runScanBtn" onclick="runBillScanAnimation()">
+          ✨ Demo Scan Sample Wholesaler Invoice
+        </button>
+      `);
+    }
+
+    function runBillScanAnimation() {
+      const area = document.getElementById('scannerArea');
+      const btn = document.getElementById('runScanBtn');
+      if (btn) btn.disabled = true;
+
+      area.innerHTML = `
+        <div class="scanner-preview">
+          <div class="scan-beam"></div>
+          <div><strong>MAHAJAN WHOLESALE TRADERS</strong></div>
+          <div>--------------------------------</div>
+          <div>1. Amul Taaza Milk 500ml .... +15 pcs</div>
+          <div>2. Aashirvaad Atta 5kg ...... +8 pcs</div>
+          <div>3. Toor Dal 1kg ............. +10 pcs</div>
+          <div style="margin-top:8px; color:var(--accent); font-weight:700;">AI Reading items &amp; quantities...</div>
+        </div>
+      `;
+
+      setTimeout(() => {
+        const updates = { milk: 15, atta: 8, dal: 10 };
+        Object.entries(updates).forEach(([id, add]) => {
+          const it = state.inventory.find(x => x.id === id);
+          if (it) { it.stock += add; it.expiryDays = Math.max(it.expiryDays, 14); it.discountPct = 0; }
+        });
+        saveState();
+        closeModal();
+        renderAll();
+        showToast('AI Bill Scan complete: +33 units added to stock!', 'success');
+      }, 1500);
+    }
+
+    function openSupplierOrderModal() {
+      const lowItems = state.inventory.filter(i => i.stock <= i.minStock);
+      const lines = (lowItems.length ? lowItems : state.inventory.slice(0, 3))
+        .map(i => `• ${i.name}: ${Math.max(10, i.dailyRate * 5)} pcs`).join('\n');
+      const msg = `Namaste Bhaiya, Gupta Kirana se naya order:\n${lines}\nKripya subah bhej dijiye. Dhanyavaad!`;
+      const waUrl = `https://wa.me/?text=${encodeURIComponent(msg)}`;
+
+      openModal(`
+        <div class="modal-head">
+          <h3 class="card-title">📲 Wholesaler Order Draft</h3>
+          <button class="close-btn" onclick="closeModal()">✕</button>
+        </div>
+        <textarea class="form-input" rows="6" id="supplierMsgBox">${escapeHtml(msg)}</textarea>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px;">
+          <button class="btn btn-soft" onclick="copyTextFrom('supplierMsgBox')">📋 Copy Text</button>
+          <a class="btn btn-ok" href="${waUrl}" target="_blank" rel="noopener">Send on WhatsApp</a>
+        </div>
+      `);
+    }
+
+    /* =========================================================================
+       7. UDHAAR KHATA & POLITE REMINDERS
+       ========================================================================= */
+    function openReminderModal(custId) {
+      const c = state.customers.find(x => x.id === custId);
+      if (!c) return;
+      const upiLink = `upi://pay?pa=guptakirana@upi&pn=Gupta%20Kirana&am=${c.due}&cu=INR`;
+      const msg = `Namaste ${c.name} ji 🙏,\nGupta Kirana Store se ek chhota sa reminder: aapka ₹${c.due} ka khata balance pending hai.\nAap is UPI par aasani se pay kar sakte hain: guptakirana@upi\n(Pay link: ${upiLink})\nDhanyavaad!`;
+      const waUrl = `https://wa.me/91${c.phone}?text=${encodeURIComponent(msg)}`;
+
+      openModal(`
+        <div class="modal-head">
+          <h3 class="card-title">Send Polite Reminder</h3>
+          <button class="close-btn" onclick="closeModal()">✕</button>
+        </div>
+        <p class="card-desc" style="margin-bottom:10px;">Preview message before sending to <strong>${escapeHtml(c.name)}</strong>:</p>
+        <textarea class="form-input" rows="6" id="remMsgBox">${escapeHtml(msg)}</textarea>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px;">
+          <button class="btn btn-soft" onclick="copyTextFrom('remMsgBox')">📋 Copy</button>
+          <a class="btn btn-ok" href="${waUrl}" target="_blank" rel="noopener" onclick="showToast('Opening WhatsApp reminder...', 'success')">Send WhatsApp</a>
+        </div>
+      `);
+    }
+
+    function openSettleModal(custId) {
+      const c = state.customers.find(x => x.id === custId);
+      if (!c) return;
+      openModal(`
+        <div class="modal-head">
+          <h3 class="card-title">Receive Payment: ${escapeHtml(c.name)}</h3>
+          <button class="close-btn" onclick="closeModal()">✕</button>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Pending Balance: ₹${c.due}</label>
+          <input type="number" id="settleAmount" class="form-input" value="${c.due}" min="1" max="${c.due}" />
+          <div class="form-error" id="settleErr">Enter an amount between ₹1 and ₹${c.due}.</div>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <button class="btn btn-ok" onclick="submitSettle('${c.id}', 'cash')">💵 Cash Paid</button>
+          <button class="btn btn-primary" onclick="submitSettle('${c.id}', 'upi')">📱 UPI Paid</button>
+        </div>
+      `);
+    }
+
+    function submitSettle(custId, method) {
+      const c = state.customers.find(x => x.id === custId);
+      const amt = parseInt(document.getElementById('settleAmount').value, 10);
+      if (!c || !amt || amt < 1 || amt > c.due) {
+        document.getElementById('settleErr').style.display = 'block';
+        return;
+      }
+      c.due -= amt;
+      c.lastPaid = 'Just now';
+      state.sales[method] += amt;
+      saveState();
+      closeModal();
+      renderAll();
+      playDing();
+      showToast(`₹${amt} received from ${c.name} via ${method.toUpperCase()}!`, 'success');
+    }
+
+    function openAddCustomerModal() {
+      openModal(`
+        <div class="modal-head">
+          <h3 class="card-title">New Udhaar Customer</h3>
+          <button class="close-btn" onclick="closeModal()">✕</button>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Customer Name</label>
+          <input type="text" id="custName" class="form-input" placeholder="e.g. Meena Ji Flat 1C" />
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div class="form-group">
+            <label class="form-label">Phone (10 digits)</label>
+            <input type="tel" id="custPhone" class="form-input" placeholder="9876543210" maxlength="10" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Credit Limit (₹)</label>
+            <input type="number" id="custLimit" class="form-input" value="1000" min="100" />
+          </div>
+        </div>
+        <div class="form-error" id="custErr">Please enter valid name and 10-digit phone.</div>
+        <button class="btn btn-primary btn-block" onclick="submitNewCustomer()">Add to Khata</button>
+      `);
+    }
+
+    function submitNewCustomer() {
+      const name = document.getElementById('custName').value.trim();
+      const phone = document.getElementById('custPhone').value.replace(/\D/g, '');
+      const limit = parseInt(document.getElementById('custLimit').value, 10) || 1000;
+      if (!name || phone.length !== 10) {
+        document.getElementById('custErr').style.display = 'block';
+        return;
+      }
+      state.customers.unshift({
+        id: 'c_' + Date.now(),
+        name, phone, due: 0, limit, lastPaid: 'New', trust: 'High'
+      });
+      saveState();
+      closeModal();
+      renderAll();
+      showToast(`${name} added to Udhaar Khata!`, 'success');
+    }
+
+    /* =========================================================================
+       8. WHATSAPP ORDER INTAKE & DAY-END REPORT
+       ========================================================================= */
+    function convertWhatsappOrder(orderId) {
+      const idx = state.whatsappOrders.findIndex(o => o.id === orderId);
+      if (idx === -1) return;
+      const order = state.whatsappOrders[idx];
+
+      order.items.forEach(entry => addToCart(entry.id, entry.qty, true));
+      const matchedCust = state.customers.find(c => c.phone === order.phone);
+      if (matchedCust) state.selectedUdhaarCustomerId = matchedCust.id;
+
+      state.whatsappOrders.splice(idx, 1);
+      saveState();
+      switchTab('sell');
+      renderAll();
+      playDing();
+      showToast(`Converted ${order.customer}'s WhatsApp order to bill!`, 'success');
+    }
+
+    function openDayEndReport() {
+      const totalSales = state.sales.cash + state.sales.upi + state.sales.udhaar;
+      const totalUdhaarDue = state.customers.reduce((s, c) => s + c.due, 0);
+      const summary = `📊 Gupta Kirana - Day End Khata\nTotal Bikri: ₹${totalSales} (${state.sales.billCount} bills)\n💵 Cash: ₹${state.sales.cash}\n📱 UPI: ₹${state.sales.upi}\n📒 Udhaar Given: ₹${state.sales.udhaar}\n💰 Est. Profit: ₹${state.sales.profit}\nTotal Market Udhaar Due: ₹${totalUdhaarDue}`;
+
+      openModal(`
+        <div class="modal-head">
+          <h3 class="card-title">📊 Today's Khata Report</h3>
+          <button class="close-btn" onclick="closeModal()">✕</button>
+        </div>
+        <div style="background:var(--bg-paper); border:1px solid var(--border-warm); border-radius:14px; padding:16px; margin-bottom:14px;">
+          <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+            <span style="color:var(--ink-secondary);">Total Sales (${state.sales.billCount} bills)</span>
+            <strong class="display-num" style="font-size:var(--fs-lg);">₹${totalSales}</strong>
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; text-align:center; padding-top:10px; border-top:1px dashed var(--border-strong);">
+            <div><div style="font-size:var(--fs-sm); color:var(--ink-muted);">Cash</div><strong>₹${state.sales.cash}</strong></div>
+            <div><div style="font-size:var(--fs-sm); color:var(--ink-muted);">UPI</div><strong>₹${state.sales.upi}</strong></div>
+            <div><div style="font-size:var(--fs-sm); color:var(--ink-muted);">Profit</div><strong style="color:var(--ok);">₹${state.sales.profit}</strong></div>
+          </div>
+        </div>
+        <textarea id="daySummaryBox" class="form-input" rows="5" style="margin-bottom:12px;">${escapeHtml(summary)}</textarea>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <button class="btn btn-soft" onclick="window.print()">🖨️ Print</button>
+          <a class="btn btn-ok" href="https://wa.me/?text=${encodeURIComponent(summary)}" target="_blank" rel="noopener">Share WhatsApp</a>
+        </div>
+      `);
+    }
+
+    /* =========================================================================
+       9. RENDERING PIPELINE
+       ========================================================================= */
+    function renderAll() {
+      applyI18n();
+      renderMetrics();
+      renderSellView();
+      renderStockList();
+      renderUdhaarList();
+      renderInsightsView();
+    }
+
+    function renderMetrics() {
+      const totalSales = state.sales.cash + state.sales.upi + state.sales.udhaar;
+      document.getElementById('metricSales').textContent = `₹${totalSales.toLocaleString('en-IN')}`;
+      document.getElementById('metricSalesSplit').textContent = `Cash ₹${state.sales.cash} • UPI ₹${state.sales.upi}`;
+
+      const dueCustomers = state.customers.filter(c => c.due > 0);
+      const totalDue = dueCustomers.reduce((sum, c) => sum + c.due, 0);
+      document.getElementById('metricUdhaar').textContent = `₹${totalDue.toLocaleString('en-IN')}`;
+      document.getElementById('metricUdhaarCount').textContent = `${dueCustomers.length} due`;
+
+      const alertCount = state.inventory.filter(i => i.stock <= i.minStock || i.expiryDays <= 3).length;
+      document.getElementById('metricAlerts').textContent = alertCount;
+      document.getElementById('metricAlertBadge').textContent = `${alertCount} urgent`;
+
+      document.getElementById('metricProfit').textContent = `₹${state.sales.profit.toLocaleString('en-IN')}`;
+      document.getElementById('metricWaOrders').textContent = `${state.whatsappOrders.length} WhatsApp orders waiting`;
+
+      // Nav badges
+      document.getElementById('desktopStockBadge').textContent = alertCount;
+      document.getElementById('mobileStockBadge').textContent = alertCount;
+      document.getElementById('desktopUdhaarBadge').textContent = dueCustomers.length;
+      document.getElementById('mobileUdhaarBadge').textContent = dueCustomers.length;
+    }
+
+    function renderSellView() {
+      renderQuickItems();
+      const cartEl = document.getElementById('cartList');
+      const hint = document.getElementById('billCustomerHint');
+
+      if (state.selectedUdhaarCustomerId) {
+        const cust = state.customers.find(c => c.id === state.selectedUdhaarCustomerId);
+        hint.innerHTML = cust ? `<span class="pill pill-accent">Khata: ${escapeHtml(cust.name)}</span>` : I18N[state.lang].walkIn;
+      } else {
+        hint.textContent = I18N[state.lang].walkIn;
+      }
+
+      if (state.cart.length === 0) {
+        cartEl.innerHTML = `
+          <div style="text-align:center; padding:28px 12px; color:var(--ink-muted); border:1px dashed var(--border-warm); border-radius:12px;">
+            ${state.lang === 'hi' ? 'माइक से बोलें या बाईं ओर से आइटम चुनें' : 'Speak into mic or tap items on the left to start billing'}
+          </div>`;
+      } else {
+        cartEl.innerHTML = state.cart.map(c => {
+          const item = state.inventory.find(i => i.id === c.id);
+          if (!item) return '';
+          const unitPrice = getEffectivePrice(item);
+          return `
+            <div class="cart-row">
+              <div style="min-width:0; flex:1;">
+                <div style="font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                  ${item.emoji} ${escapeHtml(state.lang === 'hi' ? item.hi : item.name)}
+                </div>
+                <div style="font-size:var(--fs-sm); color:var(--ink-secondary);">
+                  ₹${unitPrice} × ${c.qty} = <strong>₹${unitPrice * c.qty}</strong>
+                </div>
+              </div>
+              <div class="qty-ctrl">
+                <button class="qty-btn" onclick="updateCartQty('${item.id}', -1)" aria-label="Decrease">−</button>
+                <span style="font-weight:700; min-width:18px; text-align:center;">${c.qty}</span>
+                <button class="qty-btn" onclick="updateCartQty('${item.id}', 1)" aria-label="Increase">+</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const { total } = getCartTotals();
+      document.getElementById('cartTotalDisplay').textContent = `₹${total}`;
+    }
+
+    function renderQuickItems() {
+      const q = (document.getElementById('sellSearch').value || '').trim().toLowerCase();
+      const grid = document.getElementById('quickItemsGrid');
+      const items = state.inventory.filter(i =>
+        !q || i.name.toLowerCase().includes(q) || i.hi.includes(q) || i.aliases.some(a => a.includes(q))
+      );
+
+      grid.innerHTML = items.map(item => {
+        const effPrice = getEffectivePrice(item);
+        const low = item.stock <= item.minStock;
+        const expiring = item.expiryDays <= 3;
+        let badge = '';
+        if (item.discountPct > 0) badge = `<span class="pill pill-accent">-15%</span>`;
+        else if (expiring) badge = `<span class="pill pill-warn">Exp ${item.expiryDays}d</span>`;
+        else if (low) badge = `<span class="pill pill-danger">Low</span>`;
+
+        return `
+          <button class="item-tile ${item.stock <= 0 ? 'out-of-stock' : ''}" onclick="addToCart('${item.id}', 1)">
+            <div class="item-tile-top">
+              <span class="item-emoji">${item.emoji}</span>
+              ${badge}
+            </div>
+            <div class="item-name">${escapeHtml(state.lang === 'hi' ? item.hi : item.name)}</div>
+            <div class="item-price-row">
+              <span class="item-price">₹${effPrice}${item.discountPct ? ` <s style="font-size:11px;color:var(--ink-muted)">₹${item.price}</s>` : ''}</span>
+              <span class="item-stock-txt">${item.stock} left</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderStockList() {
+      const list = document.getElementById('stockList');
+      let items = [...state.inventory];
+
+      if (state.stockFilter === 'low') items = items.filter(i => i.stock <= i.minStock);
+      if (state.stockFilter === 'expiring') items = items.filter(i => i.expiryDays <= 3);
+
+      if (items.length === 0) {
+        list.innerHTML = `<div style="text-align:center; padding:24px; color:var(--ink-muted);">All shelves look healthy in this view!</div>`;
+        return;
+      }
+
+      list.innerHTML = items.map(item => {
+        const daysLeft = Math.max(0, Math.round(item.stock / Math.max(1, item.dailyRate)));
+        const isLow = item.stock <= item.minStock;
+        const isExp = item.expiryDays <= 3;
+
+        return `
+          <div class="data-row">
+            <div style="flex:1; min-width:0;">
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
+                <span style="font-size:20px;">${item.emoji}</span>
+                <strong>${escapeHtml(state.lang === 'hi' ? item.hi : item.name)}</strong>
+                ${isLow ? `<span class="pill pill-danger">Only ${item.stock} left (~${daysLeft}d)</span>` : `<span class="pill pill-ok">${item.stock} in stock</span>`}
+                ${isExp ? `<span class="pill pill-warn">Expires in ${item.expiryDays} day(s)</span>` : ''}
+              </div>
+              <div style="font-size:var(--fs-sm); color:var(--ink-secondary);">
+                Sell: ₹${getEffectivePrice(item)} • Daily speed: ~${item.dailyRate}/day
+              </div>
+            </div>
+            <div class="row-actions">
+              ${isExp ? `<button class="btn btn-sm ${item.discountPct ? 'btn-primary' : 'btn-outline'}" onclick="applyExpiryDiscount('${item.id}')">${item.discountPct ? '✓ 15% Off Active' : '🏷️ Sell First (15% Off)'}</button>` : ''}
+              <button class="btn btn-sm btn-soft" onclick="openRestockModal('${item.id}')">+ Restock</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderUdhaarList() {
+      const q = (document.getElementById('udhaarSearch').value || '').trim().toLowerCase();
+      const list = document.getElementById('udhaarList');
+      const customers = state.customers.filter(c => !q || c.name.toLowerCase().includes(q) || c.phone.includes(q));
+
+      list.innerHTML = customers.map(c => {
+        const pct = Math.min(100, Math.round((c.due / c.limit) * 100));
+        const barColor = pct >= 90 ? 'var(--danger)' : pct >= 60 ? 'var(--warn)' : 'var(--ok)';
+
+        return `
+          <div class="data-row">
+            <div style="flex:1; min-width:200px;">
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <strong>${escapeHtml(c.name)}</strong>
+                <span class="pill ${c.due > 0 ? 'pill-warn' : 'pill-ok'}">${c.due > 0 ? `₹${c.due} Due` : 'Settled ✓'}</span>
+                ${pct >= 90 ? `<span class="pill pill-danger">Near Limit</span>` : ''}
+              </div>
+              <div style="font-size:var(--fs-sm); color:var(--ink-secondary); margin-top:4px;">
+                <a href="tel:+91${c.phone}" style="color:inherit; text-decoration:none; font-weight:600;">📞 ${c.phone}</a> • Limit: ₹${c.limit} • Paid: ${c.lastPaid}
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" style="width:${pct}%; background:${barColor};"></div>
+              </div>
+            </div>
+            <div class="row-actions">
+              ${c.due > 0 ? `
+                <button class="btn btn-sm btn-soft" onclick="openReminderModal('${c.id}')">📲 Remind</button>
+                <button class="btn btn-sm btn-ok" onclick="openSettleModal('${c.id}')">✓ Paid</button>
+              ` : `<button class="btn btn-sm btn-outline" onclick="state.selectedUdhaarCustomerId='${c.id}'; switchTab('sell'); renderSellView();">+ New Bill</button>`}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderInsightsView() {
+      const waList = document.getElementById('waOrdersList');
+      if (state.whatsappOrders.length === 0) {
+        waList.innerHTML = `<div style="padding:22px; text-align:center; color:var(--ink-muted); border:1px dashed var(--border-warm); border-radius:12px;">All WhatsApp orders converted to bills! ✓</div>`;
+      } else {
+        waList.innerHTML = state.whatsappOrders.map(o => `
+          <div class="data-row" style="flex-direction:column; align-items:stretch;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong>${escapeHtml(o.customer)}</strong>
+              <span style="font-size:var(--fs-sm); color:var(--ink-muted);">${o.time}</span>
+            </div>
+            <div style="background:var(--bg-card); border:1px solid var(--border-warm); border-radius:10px; padding:10px; font-size:var(--fs-md);">
+              "${escapeHtml(o.text)}"
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="convertWhatsappOrder('${o.id}')">⚡ Convert to Ready Bill</button>
+          </div>
+        `).join('');
+      }
+
+      const milk = state.inventory.find(i => i.id === 'milk');
+      const atta = state.inventory.find(i => i.id === 'atta');
+      const insights = [
+        {
+          badge: 'Weekend Surge',
+          pill: 'pill-accent',
+          title: 'Milk & Curd sell 2× faster on Sat–Sun',
+          desc: `Only ${milk ? milk.stock : 6} Milk packs left (< 1 day). AI suggests ordering +24 packs tonight.`,
+          actionLabel: 'Draft Order',
+          action: 'openSupplierOrderModal()'
+        },
+        {
+          badge: 'Expiry Alert',
+          pill: 'pill-warn',
+          title: 'Sell Mother Dairy Dahi & Milk first today',
+          desc: 'Items expiring within 48 hrs can save ₹420 in shelf waste using 15% instant clearance.',
+          actionLabel: 'View Expiring',
+          action: "switchTab('stock'); setStockFilter('expiring');"
+        },
+        {
+          badge: 'Festival Prep',
+          pill: 'pill-ok',
+          title: 'Atta, Oil & Sugar demand rising +30%',
+          desc: `Aashirvaad Atta (${atta ? atta.stock : 5} left) usually runs out mid-week. Keep 10 bags ready.`,
+          actionLabel: 'Restock Atta',
+          action: "switchTab('stock'); openRestockModal('atta');"
+        }
+      ];
+
+      document.getElementById('aiInsightsList').innerHTML = insights.map(ins => `
+        <div class="data-row">
+          <div style="flex:1;">
+            <span class="pill ${ins.pill}" style="margin-bottom:6px;">${ins.badge}</span>
+            <div style="font-weight:700; margin-bottom:2px;">${ins.title}</div>
+            <div style="font-size:var(--fs-sm); color:var(--ink-secondary);">${ins.desc}</div>
+          </div>
+          <button class="btn btn-sm btn-outline" onclick="${ins.action}">${ins.actionLabel}</button>
+        </div>
+      `).join('');
+    }
+
+    /* =========================================================================
+       10. UTILITIES (MODAL, TOAST, QR GENERATOR, AUDIO CHIME, RESET)
+       ========================================================================= */
+    function openModal(html) {
+      document.getElementById('modalContent').innerHTML = html;
+      document.getElementById('modalBackdrop').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('modalBackdrop').classList.remove('open');
+    }
+
+    function showToast(msg, type = 'info') {
+      const stack = document.getElementById('toastStack');
+      const el = document.createElement('div');
+      el.className = `toast ${type}`;
+      el.textContent = msg;
+      stack.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-8px)';
+        el.style.transition = 'all 0.25s ease-out';
+        setTimeout(() => el.remove(), 260);
+      }, 2800);
+    }
+
+    function copyTextFrom(elId) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      navigator.clipboard.writeText(el.value).then(() => {
+        showToast('Copied to clipboard!', 'success');
+      }).catch(() => {
+        el.select();
+        document.execCommand('copy');
+        showToast('Copied!', 'success');
+      });
+    }
+
+    function resetDemoData() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      saveState();
+      renderAll();
+      showToast('Demo data reset to fresh morning shop state!', 'info');
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[s]));
+    }
+
+    // Tactile crisp cash-register chime via Web Audio API (no external files)
+    function playDing() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(1320, ctx.currentTime + 0.08);
+        gain.gain.setValueAtTime(0.06, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.22);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.22);
+      } catch (e) {}
+    }
+
+    // Deterministic crisp UPI QR graphic SVG seeded by amount
+    function buildPseudoQrSvg(seedAmount) {
+      const size = 21;
+      let cells = '';
+      const isFinder = (r, c) =>
+        (r < 7 && c < 7) || (r < 7 && c >= size - 7) || (r >= size - 7 && c < 7);
+
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          let fill = false;
+          if (isFinder(r, c)) {
+            const lr = r >= size - 7 ? r - (size - 7) : r;
+            const lc = c >= size - 7 ? c - (size - 7) : c;
+            fill = lr === 0 || lr === 6 || lc === 0 || lc === 6 || (lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4);
+          } else {
+            const hash = ((r * 31 + c * 17 + seedAmount * 13) % 7);
+            fill = hash < 3;
+          }
+          if (fill) {
+            cells += `<rect x="${c * 7}" y="${r * 7}" width="7" height="7" fill="#1C1917"/>`;
+          }
+        }
+      }
+      return `<svg width="147" height="147" viewBox="0 0 147 147" xmlns="http://www.w3.org/2000/svg">${cells}</svg>`;
+    }
+
+    // Boot
+    renderAll();
+    if (window.location.hash) {
+      switchTab(window.location.hash.replace('#', ''));
+    }
+  </script>
+</body>
+</html>
