@@ -2494,3 +2494,182 @@
   </script>
 </body>
 </html>
+<!-- === HOVER & MOTION UI ENHANCEMENTS (Paste right before </body>) === -->
+<style>
+  /* 1. Gentle Floating Keyframes */
+  @keyframes ks-float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-6px); }
+  }
+
+  @keyframes ks-dot-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(30, 122, 76, 0.45); }
+    50% { box-shadow: 0 0 0 5px rgba(30, 122, 76, 0); }
+  }
+
+  @keyframes ks-card-pop {
+    from { opacity: 0; transform: translateY(14px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  /* 2. Floating Elements */
+  .mic-btn {
+    animation: ks-float 3.4s ease-in-out infinite;
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                background 0.25s ease-out;
+  }
+  .mic-btn.listening { animation: none; }
+
+  .live-dot {
+    animation: ks-dot-pulse 2.4s ease-out infinite;
+  }
+
+  /* 3. Metric Cards: Top Accent Sweep + Lift */
+  .metric-card {
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+                border-color 0.35s ease-out;
+  }
+  .metric-card::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 3px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* 4. Product Tiles: Smooth Lift & Emoji Bounce */
+  .item-tile {
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                border-color 0.3s ease-out,
+                background 0.3s ease-out;
+  }
+  .item-emoji {
+    display: inline-block;
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* 5. Ledger Rows, Voice Box, Pills & Buttons */
+  .voice-box,
+  .card {
+    transition: box-shadow 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+                border-color 0.35s ease-out;
+  }
+
+  .data-row,
+  .cart-row {
+    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+                border-color 0.3s ease-out,
+                background 0.3s ease-out;
+  }
+
+  .btn,
+  .nav-pill,
+  .voice-chip,
+  .qty-btn,
+  .close-btn {
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                background 0.25s ease-out,
+                border-color 0.25s ease-out,
+                color 0.25s ease-out;
+  }
+
+  /* Tactile Tap Press (Desktop + Mobile) */
+  .btn:active,
+  .item-tile:active,
+  .voice-chip:active,
+  .metric-card:active {
+    transform: scale(0.96);
+  }
+
+  /* Staggered Entrance for Cards & Items */
+  .view-section.active .item-tile,
+  .view-section.active .data-row {
+    animation: ks-card-pop 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .view-section.active .item-tile:nth-child(2) { animation-delay: 0.04s; }
+  .view-section.active .item-tile:nth-child(3) { animation-delay: 0.08s; }
+  .view-section.active .item-tile:nth-child(4) { animation-delay: 0.12s; }
+  .view-section.active .item-tile:nth-child(5) { animation-delay: 0.16s; }
+  .view-section.active .item-tile:nth-child(6) { animation-delay: 0.20s; }
+
+  /* 6. Desktop Hover Effects (Avoids sticky hover on touch screens) */
+  @media (hover: hover) {
+    .mic-btn:hover {
+      animation-play-state: paused;
+      transform: scale(1.08) translateY(-2px);
+      box-shadow: 0 16px 32px rgba(217, 78, 40, 0.36);
+    }
+
+    .metric-card:hover {
+      transform: translateY(-5px);
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-lift);
+    }
+    .metric-card:hover::after {
+      transform: scaleX(1);
+    }
+
+    .item-tile:not(.out-of-stock):hover {
+      transform: translateY(-6px);
+      border-color: var(--accent);
+      background: #FFFFFF;
+      box-shadow: 0 16px 30px rgba(28, 25, 23, 0.09), 0 4px 10px rgba(217, 78, 40, 0.10);
+    }
+    .item-tile:not(.out-of-stock):hover .item-emoji {
+      transform: scale(1.22) rotate(-8deg);
+    }
+
+    .data-row:hover {
+      transform: translateY(-3px);
+      background: #FFFFFF;
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-card);
+    }
+
+    .cart-row:hover {
+      transform: translateX(4px);
+      border-color: var(--border-strong);
+    }
+
+    .voice-box:hover {
+      border-color: var(--accent);
+      box-shadow: var(--shadow-card);
+    }
+
+    .btn:hover,
+    .voice-chip:hover,
+    .nav-pill:hover {
+      transform: translateY(-2px);
+    }
+    .btn-primary:hover {
+      box-shadow: 0 10px 22px rgba(217, 78, 40, 0.32);
+    }
+
+    .close-btn:hover {
+      transform: rotate(90deg);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+  }
+
+  /* Respect User Motion Preferences */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+</style>
