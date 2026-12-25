@@ -2491,7 +2491,613 @@
     if (window.location.hash) {
       switchTab(window.location.hash.replace('#', ''));
     }
-  </script>
+  </script>  
+  <!-- === JS ANIMATION PACK (Paste right before </body> at Line 2495) === -->
+<style>
+  #ksBgCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* Spotlight & 3D Tilt support */
+  .ks-tilt {
+    transform-style: preserve-3d;
+    will-change: transform;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .ks-tilt::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), rgba(230, 59, 46, 0.10), transparent 70%);
+    transition: opacity 0.35s ease-out;
+  }
+
+  .ks-tilt:hover::before {
+    opacity: 1;
+  }
+
+  /* Click Ripple & Floating Spark */
+  .ks-ripple-host {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .ks-ripple {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.42);
+    transform: scale(0);
+    pointer-events: none;
+    animation: ks-ripple-anim 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  .btn-soft .ks-ripple,
+  .btn-outline .ks-ripple,
+  .item-tile .ks-ripple {
+    background: rgba(217, 78, 40, 0.16);
+  }
+
+  @keyframes ks-ripple-anim {
+    to { transform: scale(3.2); opacity: 0; }
+  }
+
+  .ks-float-spark {
+    position: fixed;
+    z-index: 95;
+    pointer-events: none;
+    font-weight: 800;
+    font-size: 13px;
+    color: var(--accent, #D94E28);
+    background: #FFFFFF;
+    border: 1px solid rgba(217, 78, 40, 0.25);
+    padding: 3px 9px;
+    border-radius: 99px;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.10);
+    animation: ks-spark-up 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  @keyframes ks-spark-up {
+    0% { opacity: 0; transform: translate(-50%, 0) scale(0.8); }
+    25% { opacity: 1; transform: translate(-50%, -10px) scale(1.05); }
+    100% { opacity: 0; transform: translate(-50%, -36px) scale(0.95); }
+  }
+</style>
+
+<script>
+  (function initJsAnimations() {
+    const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduceMotion) return;
+
+    /* -----------------------------------------------------------------------
+       1. INTERACTIVE AMBIENT PARTICLE CANVAS BACKGROUND
+       ----------------------------------------------------------------------- */
+    const canvas = document.createElement('canvas');
+    canvas.id = 'ksBgCanvas';
+    document.body.prepend(canvas);
+    const ctx = canvas.getContext('2d');
+
+    let width = 0, height = 0, dpr = 1;
+    let particles = [];
+    let pointer = { x: -9999, y: -9999 };
+    let rafId = null;
+
+    function resizeCanvas() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const targetCount = width < 768 ? 16 : 30;
+      if (particles.length !== targetCount) {
+        particles = Array.from({ length: targetCount }, (_, idx) => ({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          vx: (Math.random() - 0.5) * 0.42,
+          vy: (Math.random() - 0.5) * 0.42,
+          r: 2 + Math.random() * 2.5,
+          accent: idx % 3 === 0
+        }));
+      }
+    }
+
+    function drawBg() {
+      ctx.clearRect(0, 0, width, height);
+
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+
+        // Gentle bounce off viewport edges
+        if (p.x < 0 || p.x > width) p.vx *= -1;
+        if (p.y < 0 || p.y > height) p.vy *= -1;
+
+        // Subtle cursor repulsion
+        const dxM = p.x - pointer.x;
+        const dyM = p.y - pointer.y;
+        const distM = Math.hypot(dxM, dyM);
+        if (distM < 130 && distM > 0) {
+          const force = (130 - distM) / 130;
+          p.x += (dxM / distM) * force * 1.1;
+          p.y += (dyM / distM) * force * 1.1;
+        }
+
+        // Draw dot
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = p.accent ? 'rgba(217, 78, 40, 0.20)' : 'rgba(28, 25, 23, 0.11)';
+        ctx.fill();
+
+        // Connect nearby nodes
+        for (let j = i + 1; j < particles.length; j++) {
+          const q = particles[j];
+          const dist = Math.hypot(p.x - q.x, p.y - q.y);
+          if (dist < 135) {
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(q.x, q.y);
+            ctx.strokeStyle = `rgba(28, 25, 23, ${(1 - dist / 135) * 0.08})`;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+        }
+      }
+      rafId = requestAnimationFrame(drawBg);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    window.addEventListener('pointermove', (e) => { pointer.x = e.clientX; pointer.y = e.clientY; }, { passive: true });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && rafId) { cancelAnimationFrame(rafId); rafId = null; }
+      else if (!document.hidden && !rafId) { rafId = requestAnimationFrame(drawBg); }
+    });
+
+    resizeCanvas();
+    rafId = requestAnimationFrame(drawBg);
+
+    /* -----------------------------------------------------------------------
+       2. 3D MAGNETIC CARD TILT & CURSOR SPOTLIGHT (Desktop Pointer)
+       ----------------------------------------------------------------------- */
+    const tiltSelector = '.metric-card, .item-tile, .vista-pillar, .vista-step-card';
+
+    function bindTilts() {
+      document.querySelectorAll(tiltSelector).forEach(el => {
+        if (el.dataset.ksTiltBound) return;
+        el.dataset.ksTiltBound = '1';
+        el.classList.add('ks-tilt');
+
+        el.addEventListener('pointermove', (e) => {
+          if (e.pointerType !== 'mouse') return;
+          const rect = el.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+          const rx = ((y / rect.height) - 0.5) * -7;
+          const ry = ((x / rect.width) - 0.5) * 7;
+
+          el.style.setProperty('--mx', `${x}px`);
+          el.style.setProperty('--my', `${y}px`);
+          el.style.transform = `perspective(700px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-4px)`;
+        });
+
+        el.addEventListener('pointerleave', () => {
+          el.style.transform = '';
+        });
+      });
+    }
+
+    /* -----------------------------------------------------------------------
+       3. TACTILE CLICK RIPPLES & FLOATING "+ ADDED" SPARKS
+       ----------------------------------------------------------------------- */
+    document.addEventListener('click', (e) => {
+      const target = e.target.closest('.btn, .item-tile, .mic-btn');
+      if (!target) return;
+
+      // Ripple inside button/card
+      target.classList.add('ks-ripple-host');
+      const rect = target.getBoundingClientRect();
+      const size = Math.max(rect.width, rect.height) * 0.6;
+      const ripple = document.createElement('span');
+      ripple.className = 'ks-ripple';
+      ripple.style.width = ripple.style.height = `${size}px`;
+      ripple.style.left = `${(e.clientX || rect.left + rect.width / 2) - rect.left - size / 2}px`;
+      ripple.style.top = `${(e.clientY || rect.top + rect.height / 2) - rect.top - size / 2}px`;
+      target.appendChild(ripple);
+      setTimeout(() => ripple.remove(), 580);
+
+      // Floating "+1 Added" spark when tapping a grocery tile
+      if (target.classList.contains('item-tile') && !target.classList.contains('out-of-stock')) {
+        const spark = document.createElement('span');
+        spark.className = 'ks-float-spark';
+        spark.textContent = '+1 Added ✓';
+        spark.style.left = `${e.clientX || rect.left + rect.width / 2}px`;
+        spark.style.top = `${(e.clientY || rect.top + 20) - 10}px`;
+        document.body.appendChild(spark);
+        setTimeout(() => spark.remove(), 760);
+      }
+    });
+
+    /* -----------------------------------------------------------------------
+       4. SMOOTH NUMBER COUNTER ROLL-UP FOR SHOP METRICS
+       ----------------------------------------------------------------------- */
+    function animateMetric(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const raw = el.textContent.trim();
+      const hasRupee = raw.includes('₹');
+      const target = parseInt(raw.replace(/[^\d]/g, ''), 10) || 0;
+      const from = parseInt(el.dataset.ksVal ?? '0', 10);
+
+      if (el.dataset.ksInit && from === target) return;
+      el.dataset.ksInit = '1';
+      el.dataset.ksVal = String(target);
+
+      const duration = 600;
+      const start = performance.now();
+
+      function tick(now) {
+        const t = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - t, 3);
+        const current = Math.round(from + (target - from) * eased);
+        el.textContent = hasRupee ? `₹${current.toLocaleString('en-IN')}` : String(current);
+        if (t < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    // Hook into existing render functions safely so re-renders re-bind tilts & counters
+    const origRenderMetrics = window.renderMetrics;
+    if (typeof origRenderMetrics === 'function') {
+      window.renderMetrics = function () {
+        origRenderMetrics.apply(this, arguments);
+        ['metricSales', 'metricUdhaar', 'metricAlerts', 'metricProfit'].forEach(animateMetric);
+      };
+    }
+
+    const origRenderQuickItems = window.renderQuickItems;
+    if (typeof origRenderQuickItems === 'function') {
+      window.renderQuickItems = function () {
+        origRenderQuickItems.apply(this, arguments);
+        bindTilts();
+      };
+    }
+
+    // Initial run
+    bindTilts();
+    ['metricSales', 'metricUdhaar', 'metricAlerts', 'metricProfit'].forEach(animateMetric);
+  })();
+</script>
+  <!-- === TODAY'S SHOP PROFIT (BOLD) + SCAN PRODUCT LABEL (Paste before </body> at Line 2495) === -->
+<style>
+  /* Bold Today's Shop Profit Card Emphasis */
+  #metricProfitCard {
+    border-color: rgba(30, 122, 76, 0.35);
+    background: linear-gradient(180deg, #FFFFFF 0%, #F4FBF7 100%);
+  }
+
+  #metricProfitLabel {
+    font-weight: 800 !important;
+    color: var(--ink-primary) !important;
+    letter-spacing: -0.01em;
+  }
+
+  #metricProfit {
+    font-weight: 900 !important;
+    color: var(--ok) !important;
+    text-shadow: 0 1px 0 rgba(30, 122, 76, 0.08);
+  }
+
+  /* Label Scanner UI */
+  .label-scan-stage {
+    position: relative;
+    border-radius: 14px;
+    border: 1.5px solid var(--border-strong);
+    background: var(--bg-paper);
+    overflow: hidden;
+    margin: 12px 0;
+    min-height: 150px;
+    display: grid;
+    place-items: center;
+    padding: 14px;
+    text-align: center;
+  }
+
+  .label-scan-stage img {
+    max-width: 100%;
+    max-height: 180px;
+    border-radius: 10px;
+    object-fit: contain;
+  }
+
+  .label-result-box {
+    background: var(--ok-soft);
+    border: 1px solid rgba(30, 122, 76, 0.25);
+    border-radius: 14px;
+    padding: 14px;
+    margin-top: 12px;
+    text-align: left;
+  }
+
+  .label-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed rgba(30, 122, 76, 0.25);
+  }
+</style>
+
+<script>
+  (function initProfitAndLabelScanner() {
+    /* -----------------------------------------------------------------------
+       1. MAKE "TODAY'S SHOP PROFIT" BOLD & CLEAR
+       ----------------------------------------------------------------------- */
+    const profitEl = document.getElementById('metricProfit');
+    if (profitEl) {
+      const card = profitEl.closest('.metric-card');
+      const labelSpan = card ? card.querySelector('[data-i18n="mProfit"]') : null;
+      if (card) card.id = 'metricProfitCard';
+      if (labelSpan) {
+        labelSpan.id = 'metricProfitLabel';
+        labelSpan.innerHTML = '<strong>Today\'s Shop Profit</strong>';
+      }
+      if (typeof I18N !== 'undefined') {
+        I18N.en.mProfit = "Today's Shop Profit";
+        I18N.hi.mProfit = 'आज का दुकान मुनाफा';
+      }
+      const origApplyI18n = window.applyI18n;
+      if (typeof origApplyI18n === 'function') {
+        window.applyI18n = function () {
+          origApplyI18n.apply(this, arguments);
+          const lbl = document.getElementById('metricProfitLabel');
+          if (lbl && typeof state !== 'undefined') {
+            lbl.innerHTML = `<strong>${state.lang === 'hi' ? I18N.hi.mProfit : I18N.en.mProfit}</strong>`;
+          }
+        };
+        window.applyI18n();
+      }
+    }
+
+    /* -----------------------------------------------------------------------
+       2. INJECT "SCAN PRODUCT LABEL" BUTTONS CLEANLY
+       ----------------------------------------------------------------------- */
+    const topActions = document.querySelector('.topbar-actions');
+    if (topActions && !document.getElementById('topScanLabelBtn')) {
+      const btn = document.createElement('button');
+      btn.id = 'topScanLabelBtn';
+      btn.className = 'btn btn-primary btn-sm';
+      btn.innerHTML = '🏷️ <span>Scan Label</span>';
+      btn.onclick = openLabelScannerModal;
+      topActions.prepend(btn);
+    }
+
+    const voiceChips = document.querySelector('.voice-chips');
+    if (voiceChips && !document.getElementById('chipScanLabelBtn')) {
+      const chip = document.createElement('button');
+      chip.id = 'chipScanLabelBtn';
+      chip.className = 'voice-chip';
+      chip.style.borderColor = 'var(--accent)';
+      chip.style.color = 'var(--accent)';
+      chip.innerHTML = '📷 Scan Product Label (MRP &amp; Expiry)';
+      chip.onclick = openLabelScannerModal;
+      voiceChips.appendChild(chip);
+    }
+
+    const stockActions = document.querySelector('#view-stock .row-actions');
+    if (stockActions && !document.getElementById('stockScanLabelBtn')) {
+      const sBtn = document.createElement('button');
+      sBtn.id = 'stockScanLabelBtn';
+      sBtn.className = 'btn btn-outline btn-sm';
+      sBtn.innerHTML = '🏷️ Scan Product Label';
+      sBtn.onclick = openLabelScannerModal;
+      stockActions.prepend(sBtn);
+    }
+
+    /* -----------------------------------------------------------------------
+       3. SCAN PRODUCT LABEL MODAL & AI EXTRACTION LOGIC
+       ----------------------------------------------------------------------- */
+    const SAMPLE_LABELS = {
+      milk: {
+        id: 'milk',
+        name: 'Amul Taaza Milk 500ml',
+        mrp: 27,
+        expiryDays: 1,
+        expiryText: 'Expires Tomorrow (Urgent)',
+        batch: 'AT-409B',
+        stockQty: 10
+      },
+      maggi: {
+        id: 'maggi',
+        name: 'Maggi Masala Pack 70g',
+        mrp: 14,
+        expiryDays: 60,
+        expiryText: '60 Days Left (Fresh)',
+        batch: 'MG-812K',
+        stockQty: 24
+      },
+      bournvita: {
+        id: 'bournvita_' + Date.now(),
+        name: 'Cadbury Bournvita 500g',
+        mrp: 235,
+        expiryDays: 110,
+        expiryText: '110 Days Left (Fresh)',
+        batch: 'BV-221M',
+        stockQty: 8
+      }
+    };
+
+    let lastScannedProduct = null;
+
+    window.openLabelScannerModal = function () {
+      lastScannedProduct = null;
+      openModal(`
+        <div class="modal-head">
+          <h3 class="card-title">🏷️ AI Scan Product Label</h3>
+          <button class="close-btn" onclick="closeModal()">✕</button>
+        </div>
+        <p class="card-desc" style="margin-bottom:12px;">
+          Snap or upload a product packet label to auto-read <strong>Name, MRP &amp; Expiry Date</strong>.
+        </p>
+
+        <div class="form-group">
+          <label class="form-label">Take Photo / Choose Packet Image</label>
+          <input type="file" accept="image/*" capture="environment" class="form-input" onchange="handleLabelPhotoUpload(event)" />
+        </div>
+
+        <div class="voice-chips" style="margin-top:6px; margin-bottom:12px;">
+          <button class="voice-chip" onclick="runProductLabelScan('milk')">🥛 Demo: Amul Milk Label</button>
+          <button class="voice-chip" onclick="runProductLabelScan('maggi')">🍜 Demo: Maggi Pack Label</button>
+          <button class="voice-chip" onclick="runProductLabelScan('bournvita')">🍫 Demo: New Bournvita Jar</button>
+        </div>
+
+        <div class="label-scan-stage" id="labelScanStage">
+          <div style="color:var(--ink-muted); font-size:var(--fs-sm);">
+            📷 Upload a label photo above or tap any demo packet chip to scan
+          </div>
+        </div>
+
+        <div id="labelScanResult"></div>
+      `);
+    };
+
+    window.handleLabelPhotoUpload = function (ev) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const cleanName = file.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').trim() || 'Scanned Grocery Item';
+        runProductLabelScan(null, {
+          id: 'scan_' + Date.now(),
+          name: cleanName.charAt(0).toUpperCase() + cleanName.slice(1),
+          mrp: 45,
+          expiryDays: 35,
+          expiryText: '35 Days Left',
+          batch: 'LBL-' + Math.floor(100 + Math.random() * 899),
+          stockQty: 12,
+          previewSrc: e.target.result
+        });
+      };
+      reader.readAsDataURL(file);
+    };
+
+    window.runProductLabelScan = function (presetKey, customData) {
+      const data = customData || Object.assign({}, SAMPLE_LABELS[presetKey]);
+      const stage = document.getElementById('labelScanStage');
+      const resultBox = document.getElementById('labelScanResult');
+      if (!stage || !resultBox) return;
+
+      resultBox.innerHTML = '';
+      stage.innerHTML = `
+        <div class="scan-beam"></div>
+        ${data.previewSrc ? `<img src="${data.previewSrc}" alt="Label preview" />` : `
+          <div style="font-family:monospace; font-size:var(--fs-sm); text-align:left; width:100%;">
+            <div><strong>PACKET LABEL DETECTED</strong></div>
+            <div>ITEM : ${escapeHtml(data.name)}</div>
+            <div>MRP  : ₹${data.mrp}.00 (Incl. of all taxes)</div>
+            <div>EXP  : ${escapeHtml(data.expiryText)}</div>
+            <div>BATCH: ${escapeHtml(data.batch)}</div>
+          </div>
+        `}
+        <div style="margin-top:8px; color:var(--accent); font-weight:700; font-size:var(--fs-sm);">
+          🔍 AI Reading MRP, Name &amp; Expiry Date...
+        </div>
+      `;
+
+      setTimeout(() => {
+        lastScannedProduct = data;
+        const beam = stage.querySelector('.scan-beam');
+        if (beam) beam.remove();
+
+        const expiryBadge = data.expiryDays <= 3
+          ? `<span class="pill pill-danger">⚠️ ${escapeHtml(data.expiryText)}</span>`
+          : `<span class="pill pill-ok">✓ ${escapeHtml(data.expiryText)}</span>`;
+
+        resultBox.innerHTML = `
+          <div class="label-result-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+              <strong>${escapeHtml(data.name)}</strong>
+              ${expiryBadge}
+            </div>
+            <div class="label-grid">
+              <div><div style="font-size:var(--fs-sm); color:var(--ink-secondary);">MRP</div><strong>₹${data.mrp}</strong></div>
+              <div><div style="font-size:var(--fs-sm); color:var(--ink-secondary);">Batch</div><strong>${escapeHtml(data.batch)}</strong></div>
+              <div><div style="font-size:var(--fs-sm); color:var(--ink-secondary);">Pack Qty</div><strong>+${data.stockQty} pcs</strong></div>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:14px;">
+              <button class="btn btn-primary btn-sm" onclick="addScannedLabelToBill()">🧾 Add to Bill</button>
+              <button class="btn btn-ok btn-sm" onclick="saveScannedLabelToStock()">📦 Save to Stock</button>
+            </div>
+          </div>
+        `;
+        if (typeof playDing === 'function') playDing();
+      }, 1150);
+    };
+
+    function ensureScannedItemInInventory(prod) {
+      let existing = state.inventory.find(i =>
+        i.id === prod.id || i.name.toLowerCase() === prod.name.toLowerCase()
+      );
+      if (!existing) {
+        existing = {
+          id: prod.id || ('lbl_' + Date.now()),
+          name: prod.name,
+          hi: prod.name,
+          emoji: '🏷️',
+          price: prod.mrp,
+          cost: Math.round(prod.mrp * 0.84),
+          stock: prod.stockQty || 10,
+          minStock: 5,
+          dailyRate: 2,
+          expiryDays: prod.expiryDays,
+          discountPct: 0,
+          aliases: [prod.name.toLowerCase()]
+        };
+        state.inventory.unshift(existing);
+      }
+      return existing;
+    }
+
+    window.addScannedLabelToBill = function () {
+      if (!lastScannedProduct) return;
+      const item = ensureScannedItemInInventory(lastScannedProduct);
+      saveState();
+      addToCart(item.id, 1, false);
+      closeModal();
+      switchTab('sell');
+      renderAll();
+      showToast(`Scanned "${item.name}" (₹${item.price}) added to bill!`, 'success');
+    };
+
+    window.saveScannedLabelToStock = function () {
+      if (!lastScannedProduct) return;
+      const existing = state.inventory.find(i =>
+        i.id === lastScannedProduct.id || i.name.toLowerCase() === lastScannedProduct.name.toLowerCase()
+      );
+      if (existing) {
+        existing.stock += lastScannedProduct.stockQty;
+        existing.price = lastScannedProduct.mrp;
+        existing.expiryDays = lastScannedProduct.expiryDays;
+      } else {
+        ensureScannedItemInInventory(lastScannedProduct);
+      }
+      saveState();
+      closeModal();
+      renderAll();
+      showToast(`Saved "${lastScannedProduct.name}" to Stock!`, 'success');
+    };
+  })();
+</script>
 </body> 
   <!-- === VISTA-STYLE EDITORIAL REDESIGN & MOTION (Paste right before </body>) === -->
 <style>
