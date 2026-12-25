@@ -1,0 +1,31 @@
+/* ===== Add to styles.css ===== */
+.p-img {
+  width: var(--s, 56px);
+  height: var(--s, 56px);
+  object-fit: contain;          /* shows the whole pack, no cropping */
+  border-radius: 12px;
+  background: #fff;
+  padding: 3px;
+  box-shadow: 0 1px 4px rgba(60, 40, 10, .12);
+  flex-shrink: 0;
+}
+.p-fallback {
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: calc(var(--s, 56px) * .5);
+  background: #f3ecdc; box-shadow: none;
+}
+
+/* Quick Counter tiles: picture on top, name + price below */
+.quick-item {
+  display: flex; flex-direction: column; align-items: center;
+  gap: 6px; text-align: center;
+}
+.quick-item .p-img { transition: transform .15s ease; }
+.quick-item:active .p-img { transform: scale(.94); }
+
+/* Rows in Stock / Bill: picture on the left */
+.stock-row, .bill-line { display: flex; align-items: center; gap: 10px; }
+
+@media (max-width: 600px) {
+  .quick-item .p-img { --s: 52px; }
+}
